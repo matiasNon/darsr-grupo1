@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Migración a AWS</title>
+<meta name="description" content="Plan de migración por etapas, arquitectura AWS, responsabilidad compartida y evidencias de la implementación.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Avance">
+    <h2>1. Plan de migración por etapas</h2>
+    <div class="kpis" id="kpis"></div>
+    <p class="note">El avance general es el promedio de las etapas (una etapa «Completada» cuenta 100%). Registra las evidencias de cada etapa en la sección 4.</p>
+    <div id="etapas"></div>
+  </section>
+
+  <section class="card" aria-label="Arquitectura AWS">
+    <h2>2. Arquitectura AWS (VPC 10.N.0.0/16)</h2>
+    <div id="svg"></div>
+    <div id="fArq"></div>
+    <h3>Componentes</h3>
+    <div id="comp"></div>
+  </section>
+
+  <section class="card" aria-label="Responsabilidad compartida">
+    <h2>3. Modelo de responsabilidad compartida</h2>
+    <p class="note">AWS es responsable de la seguridad <b>de</b> la nube; el grupo, de la seguridad <b>en</b> la nube.</p>
+    <div id="resp"></div>
+  </section>
+
+  <section class="card" aria-label="Evidencias">
+    <h2>4. Evidencias de la implementación</h2>
+    <p class="note">Identificadores de recursos (vpc-…, i-…, sg-…), reglas configuradas, comandos con su salida o el nombre del archivo de la captura. No pegues claves ni contraseñas.</p>
+    <div id="evid"></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el;
+  P.cabecera("migracion.html");
+  function kpis() {
+    var k = $("kpis"); k.textContent = ""; var e = P.d().migracion.etapas;
+    k.appendChild(P.kpi(P.avance() + "%", "Avance general", "k-bajo"));
+    P.ESTADOS.forEach(function (s) { k.appendChild(P.kpi(e.filter(function (x) { return x.estado === s; }).length, s)); });
+    k.appendChild(P.kpi(P.d().migracion.evidencias.length, "Evidencias registradas"));
+  }
+  function diagrama() {
+    var a = P.d().migracion.arq, NS = "http://www.w3.org/2000/svg";
+    function mk(t, at, tx) { var e = document.createElementNS(NS, t); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); if (tx) e.textContent = tx; return e; }
+    var svg = mk("svg", { viewBox: "0 0 760 250", "class": "topo", role: "img", "aria-label": "Diagrama de la VPC de AWS con subred pública y privada" });
+    function caja(x, y, w, h, cls, titulo, sub) {
+      var g = mk("g", { "class": "tn " + cls }); g.appendChild(mk("rect", { x: x, y: y, width: w, height: h, rx: 8, "stroke-width": 1.6 }));
+      g.appendChild(mk("text", { x: x + w / 2, y: y + 20, "text-anchor": "middle", "font-size": 13 }, titulo));
+      if (sub) g.appendChild(mk("text", { x: x + w / 2, y: y + 38, "text-anchor": "middle", "font-size": 11 }, sub)); svg.appendChild(g);
+    }
+    svg.appendChild(mk("line", { x1: 90, y1: 125, x2: 165, y2: 125, "class": "tl", "stroke-width": 2 }));
+    svg.appendChild(mk("line", { x1: 285, y1: 125, x2: 330, y2: 95, "class": "tl", "stroke-width": 2 }));
+    svg.appendChild(mk("line", { x1: 560, y1: 95, x2: 560, y2: 150, "class": "tl", "stroke-width": 2 }));
+    caja(10, 100, 80, 50, "t-ext", "Internet", "");
+    caja(300, 8, 450, 232, "t-sw", "VPC " + a.vpc + " · " + a.region, "");
+    caja(165, 100, 120, 50, "t-rt", "Internet Gateway", "");
+    caja(330, 60, 220, 70, "t-host", "Subred pública " + a.subredPublica, "EC2 web · sg-web");
+    caja(330, 150, 220, 70, "t-fw", "Subred privada " + a.subredPrivada, "EC2 BD · sg-db · sin IP pública");
+    caja(580, 60, 150, 70, "t-host", "Acceso web", "80/443 desde Internet");
+    caja(580, 150, 150, 70, "t-fw", "Base de datos", "3306 sólo desde sg-web");
+    svg.appendChild(mk("line", { x1: 440, y1: 130, x2: 440, y2: 150, "class": "tl", "stroke-width": 2 }));
+    $("svg").textContent = ""; $("svg").appendChild(svg);
+  }
+  kpis(); diagrama();
+  RA.crud({ mount: $("etapas"), prefix: "E", agregar: "＋ Agregar etapa", vacio: "Sin etapas.",
+    fields: [
+      { k: "nombre", label: "Etapa", req: true }, { k: "responsable", label: "Responsable" },
+      { k: "estado", label: "Estado", type: "select", options: P.ESTADOS }, { k: "avance", label: "Avance (%)", type: "number", min: 0, max: 100, def: 0 },
+      { k: "fecha", label: "Fecha", type: "date" }, { k: "descripcion", label: "Descripción y criterio de cierre", type: "textarea", req: true }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Etapa", f: function (r) { var d = el("div"); d.appendChild(el("b", "", r.nombre)); d.appendChild(el("br")); d.appendChild(el("small", "", r.descripcion)); return d; } },
+      { h: "Responsable", f: function (r) { return r.responsable || "—"; } },
+      { h: "Estado", f: function (r) { return el("span", "chip " + (r.estado === "Completada" ? "ok" : r.estado === "Bloqueada" ? "warn" : "info"), r.estado); } },
+      { h: "Avance", cls: "num", f: function (r) { return (r.estado === "Completada" ? 100 : (+r.avance || 0)) + "%"; } }, { h: "Fecha", f: function (r) { return r.fecha || "—"; } },
+      { h: "Evidencias", cls: "num", f: function (r) { return P.d().migracion.evidencias.filter(function (x) { return x.etapa === r.id; }).length; } }
+    ],
+    validar: function (row) { if (row.avance !== "" && (row.avance < 0 || row.avance > 100)) return "El avance debe estar entre 0 y 100."; if (row.estado === "Completada") row.avance = 100; },
+    get: function () { return P.d().migracion.etapas; }, set: function (l) { P.d().migracion.etapas = l; P.guardar(); }, onChange: kpis
+  });
+  P.form({ mount: $("fArq"), guardar: "Guardar arquitectura",
+    fields: [
+      { k: "region", label: "Región de AWS", req: true }, { k: "vpc", label: "VPC (CIDR)", req: true },
+      { k: "subredPublica", label: "Subred pública (servidor web)", req: true }, { k: "subredPrivada", label: "Subred privada (base de datos)", req: true },
+      { k: "descripcion", label: "Descripción de la arquitectura", type: "textarea", rows: 4 }
+    ],
+    get: function () { return P.d().migracion.arq; }, set: function (v) { P.d().migracion.arq = v; P.guardar(); }, alGuardar: diagrama
+  });
+  RA.crud({ mount: $("comp"), prefix: "C", agregar: "＋ Agregar componente", vacio: "Sin componentes.",
+    fields: [{ k: "componente", label: "Componente", req: true }, { k: "detalle", label: "Detalle", type: "textarea" }, { k: "ubicacion", label: "Ubicación", type: "select", options: P.ZONAS.slice(4) }],
+    get: function () { return P.d().migracion.componentes; }, set: function (l) { P.d().migracion.componentes = l; P.guardar(); }
+  });
+  RA.crud({ mount: $("resp"), prefix: "S", agregar: "＋ Agregar fila", vacio: "Sin filas.",
+    fields: [{ k: "componente", label: "Componente o capa", req: true }, { k: "aws", label: "Responsabilidad de AWS" }, { k: "grupo", label: "Responsabilidad del grupo (cliente)", req: true }],
+    get: function () { return P.d().migracion.responsabilidad; }, set: function (l) { P.d().migracion.responsabilidad = l; P.guardar(); }
+  });
+  RA.crud({ mount: $("evid"), prefix: "EV", agregar: "＋ Registrar evidencia", vacio: "Aún no hay evidencias. Se registran al implementar cada etapa.",
+    fields: [
+      { k: "etapa", label: "Etapa", type: "select", options: function () { return P.d().migracion.etapas.map(function (e) { return { v: e.id, l: e.id + " · " + e.nombre }; }); }, req: true },
+      { k: "tipo", label: "Tipo de evidencia", type: "select", options: ["Identificador de recurso", "Regla configurada", "Captura de pantalla", "Comando y salida"] },
+      { k: "descripcion", label: "Descripción", type: "textarea", req: true }, { k: "referencia", label: "Identificador del recurso o archivo de la captura", req: true },
+      { k: "fecha", label: "Fecha", type: "date" }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Etapa", f: function (r) { return r.etapa; } }, { h: "Tipo", f: function (r) { return r.tipo; } },
+      { h: "Descripción", f: function (r) { return r.descripcion; } }, { h: "Referencia", f: function (r) { return r.referencia; } }, { h: "Fecha", f: function (r) { return r.fecha || "—"; } }
+    ],
+    validar: function (row) { if (/(pass|clave|contrase|secret|AKIA)[^\s]*\s*[:=]/i.test(row.descripcion + " " + row.referencia)) return "No registres claves ni credenciales en las evidencias."; },
+    get: function () { return P.d().migracion.evidencias; }, set: function (l) { P.d().migracion.evidencias = l; P.guardar(); }, onChange: kpis
+  });
+})();
+</script>
+</body>
+</html>

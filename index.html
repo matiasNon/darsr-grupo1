@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Panel de resumen</title>
+<meta name="description" content="Sistema de gestión de riesgos para la migración segura de TecnoNorte a AWS: panel de resumen del proyecto.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Indicadores del proyecto">
+    <h2>Panel de resumen del proyecto</h2>
+    <p class="note" id="sub"></p>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card" aria-label="Riesgos por nivel">
+    <h2>Riesgos por nivel: inherente y residual verificado</h2>
+    <div class="cols2">
+      <div><h3>Inherente (antes de los controles)</h3><div class="kpis" id="kInh"></div></div>
+      <div><h3>Residual (según verificación)</h3><div class="kpis" id="kRes"></div></div>
+    </div>
+    <p class="note">El residual sólo baja cuando una prueba de verificación queda «Aprobada» con su probabilidad e impacto residuales. Mientras tanto se mantiene el valor inherente. Criterio de aceptación vigente: riesgo residual ≤ <b id="umbral"></b>.</p>
+  </section>
+
+  <section class="card" aria-label="Mapas de calor">
+    <h2>Mapas de calor 5×5</h2>
+    <div class="cols2">
+      <div><h3>Inherente</h3><div id="mInh"></div></div>
+      <div><h3>Residual</h3><div id="mRes"></div></div>
+    </div>
+    <div class="legend" aria-label="Leyenda de niveles"><span><span class="chip bajo">Bajo 1–5</span></span> <span><span class="chip medio">Medio 6–9</span></span> <span><span class="chip alto">Alto 10–16</span></span> <span><span class="chip critico">Crítico 17–25</span></span></div>
+  </section>
+
+  <section class="card" aria-label="Priorización">
+    <h2>Priorización automática (mayor riesgo primero)</h2>
+    <div id="prio"></div>
+  </section>
+
+  <section class="card" aria-label="Estado de la entrega">
+    <h2>Estado de la entrega</h2>
+    <ul class="list" id="check"></ul>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el, d = P.d();
+  P.cabecera("index.html", [{ label: "Restablecer caso", cls: "danger", fn: function () {
+    if (window.confirm("¿Restablecer todos los datos al caso TecnoNorte precargado? Se pierde lo ingresado.")) { P.restablecer(); location.reload(); }
+  } }]);
+  var s = P.stats();
+  $("sub").textContent = d.meta.org + " · Grupo " + P.g() + " · " + d.meta.integrantes.join(", ") + " · " + d.meta.asignatura;
+  var K = $("kpis");
+  [[s.activos, "Activos inventariados"], [s.hallazgos, "Falencias identificadas"], [s.riesgos, "Riesgos registrados"],
+   [s.aplicados + " / " + s.controles, "Controles aplicados"], [s.avance + "%", "Avance de la migración"],
+   [s.pruebasOk + " / " + s.pruebas, "Pruebas aprobadas"], [s.sobre, "Riesgos sobre el criterio de aceptación", s.sobre ? "k-alto" : "k-bajo"]
+  ].forEach(function (x) { K.appendChild(P.kpi(x[0], x[1], x[2])); });
+  [["kInh", s.inh], ["kRes", s.res]].forEach(function (p) {
+    var c = $(p[0]); [["Crítico", "critico"], ["Alto", "alto"], ["Medio", "medio"], ["Bajo", "bajo"]].forEach(function (n) { c.appendChild(P.kpi(p[1][n[1]], n[0], "k-" + n[1])); });
+  });
+  $("umbral").textContent = P.umbral();
+  P.mapaCalor($("mInh"), "inh"); P.mapaCalor($("mRes"), "res");
+
+  var lista = d.riesgos.slice().sort(function (a, b) { return P.inh(b).r - P.inh(a).r; });
+  $("prio").appendChild(RA.table([
+    { h: "#", f: function (r, i) { return i + 1; } }, { h: "ID", f: function (r) { return r.id; } },
+    { h: "Activo", f: function (r) { return P.activoNombre(r.activo); } }, { h: "Amenaza", f: function (r) { return r.amenaza; } },
+    { h: "Inherente", f: function (r) { return P.chipNivel(P.inh(r)); } }, { h: "Residual", f: function (r) { return P.chipNivel(P.resid(r)); } },
+    { h: "Tratamiento", f: function (r) { return r.tratamiento + (r.estadoControl ? " · " + r.estadoControl : ""); } }
+  ], lista, "Sin riesgos."));
+
+  var m = d.meta, ul = $("check");
+  [[!!m.grupo, "Número de grupo definido (Alcance)"], [m.integrantes.length >= 2, "Integrantes registrados (" + m.integrantes.join(", ") + ")"],
+   [!/<usuario>/.test(m.urlRepo) && !/grupoN/.test(m.urlRepo), "URL del repositorio completa"], [!/grupoN/.test(m.urlSistema), "URL del sistema completa"],
+   [d.alcance.alcance.length > 40 && d.alcance.criterio.length > 20, "Alcance del SGSI y criterio de aceptación definidos"],
+   [d.riesgos.every(function (r) { return r.fuente && r.fuente.length > 20; }), "Cada riesgo tiene su justificación (fuente de datos)"],
+   [d.riesgos.filter(function (r) { return P.inh(r).r >= 10; }).every(function (r) { return r.control && r.iso.length; }), "Todo riesgo alto o crítico tiene tratamiento y control ISO"],
+   [d.migracion.evidencias.length > 0, "Evidencias de la implementación registradas (" + d.migracion.evidencias.length + ")"],
+   [s.avance === 100, "Migración completada (" + s.avance + "%)"], [s.verificados === s.riesgos, "Riesgo residual verificado en todos los riesgos (" + s.verificados + "/" + s.riesgos + ")"],
+   [s.sobre === 0, "Ningún riesgo residual sobre el criterio de aceptación"]
+  ].forEach(function (c) { var li = el("li"); li.appendChild(el("span", "chip " + (c[0] ? "ok" : "warn"), c[0] ? "✓ Listo" : "Pendiente")); li.appendChild(document.createTextNode(" " + c[1])); ul.appendChild(li); });
+})();
+</script>
+</body>
+</html>

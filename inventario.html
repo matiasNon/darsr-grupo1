@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Inventario de activos</title>
+<meta name="description" content="Inventario de activos on premise de TecnoNorte con tipo, zona, dirección IP, servicio, clasificación y responsable.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Resumen del inventario">
+    <h2>Resumen del inventario</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <section class="card" aria-label="Activos">
+    <h2>Activos de la infraestructura on premise</h2>
+    <p class="note">Cargado desde las especificaciones técnicas de la topología, la tienda web y la base de datos. Zonas: DMZ 200.100.0.0/29 (VLAN 100), LAN Usuarios 192.168.10.0/24 (VLAN 10), LAN Servidores 192.168.20.0/24 (VLAN 20), enlace ISP (VLAN 99). <b>No se registran contraseñas</b> en este inventario.</p>
+    <div id="crud"></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el;
+  P.cabecera("inventario.html");
+  function kpis() {
+    var k = $("kpis"); k.textContent = ""; var a = P.d().activos;
+    k.appendChild(P.kpi(a.length, "Activos"));
+    P.CLASIF.slice().reverse().forEach(function (c) { k.appendChild(P.kpi(a.filter(function (x) { return x.clasif === c; }).length, "Clasificación " + c)); });
+    var zonas = {}; a.forEach(function (x) { zonas[x.zona] = 1; }); k.appendChild(P.kpi(Object.keys(zonas).length, "Zonas de red"));
+  }
+  kpis();
+  RA.crud({ mount: $("crud"), prefix: "A", agregar: "＋ Agregar activo", vacio: "Sin activos.",
+    fields: [
+      { k: "nombre", label: "Activo", req: true }, { k: "tipo", label: "Tipo", type: "select", options: P.TIPOS },
+      { k: "zona", label: "Zona", type: "select", options: P.ZONAS }, { k: "ip", label: "Dirección IP" },
+      { k: "servicio", label: "Servicio / sistema", type: "textarea", req: true }, { k: "clasif", label: "Clasificación de la información", type: "select", options: P.CLASIF, def: "Interna" },
+      { k: "responsable", label: "Responsable", req: true }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Activo", f: function (r) { return r.nombre; } }, { h: "Tipo", f: function (r) { return r.tipo; } },
+      { h: "Zona", f: function (r) { return r.zona; } }, { h: "IP", f: function (r) { return r.ip; } }, { h: "Servicio", f: function (r) { return r.servicio; } },
+      { h: "Clasificación", f: function (r) { return r.clasif; } }, { h: "Responsable", f: function (r) { return r.responsable; } },
+      { h: "Riesgos", f: function (r) { return P.d().riesgos.filter(function (x) { return x.activo === r.id; }).map(function (x) { return x.id; }).join(", ") || "—"; } }
+    ],
+    get: function () { return P.d().activos; }, set: function (l) { P.d().activos = l; P.guardar(); }, onChange: kpis
+  });
+})();
+</script>
+</body>
+</html>

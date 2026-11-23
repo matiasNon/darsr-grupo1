@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Matriz de riesgos</title>
+<meta name="description" content="Matriz de riesgos R = P × I de TecnoNorte con clasificación automática, matriz de calor 5×5 y priorización.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Distribución">
+    <h2>Riesgo inherente por nivel</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <section class="card" aria-label="Registro de riesgos">
+    <h2>Registro de riesgos (R-GN-XX)</h2>
+    <p class="note">R = P × I con escala 1–5. Cada riesgo exige la <b>fuente de datos</b> que justifica la probabilidad y el impacto. Bajo 1–5 · Medio 6–9 · Alto 10–16 · Crítico 17–25. Incluye los riesgos de la infraestructura on premise y los del propio proceso de migración.</p>
+    <div id="crud"></div>
+  </section>
+  <section class="card" aria-label="Matriz de calor">
+    <h2>Matriz de calor inherente</h2>
+    <div id="mapa"></div>
+    <div class="legend"><span class="chip bajo">Bajo</span> <span class="chip medio">Medio</span> <span class="chip alto">Alto</span> <span class="chip critico">Crítico</span></div>
+  </section>
+  <section class="card" aria-label="Priorización">
+    <h2>Priorización automática</h2>
+    <div id="prio"></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el;
+  P.cabecera("matriz.html", [{ label: "Exportar CSV", fn: function () {
+    var rows = [["ID", "Ámbito", "Activo", "Amenaza", "Vulnerabilidad", "P", "I", "R", "Nivel", "Fuente de datos"]];
+    P.d().riesgos.forEach(function (r) { var c = P.inh(r); rows.push([r.id, r.ambito, P.activoNombre(r.activo), r.amenaza, r.vulnerabilidad, r.p, r.i, c.r, c.n.nombre, r.fuente]); });
+    RA.download("matriz-riesgos-grupo" + P.g() + ".csv", RA.csv(rows), "text/csv;charset=utf-8");
+  } }]);
+  var N5 = function (txt) { return [1, 2, 3, 4, 5].map(function (n) { return { v: n, l: txt[n - 1] }; }); };
+  function resumen() {
+    var k = $("kpis"); k.textContent = ""; var n = P.niveles("inh");
+    [["Crítico", "critico"], ["Alto", "alto"], ["Medio", "medio"], ["Bajo", "bajo"]].forEach(function (x) { k.appendChild(P.kpi(n[x[1]], x[0], "k-" + x[1])); });
+    k.appendChild(P.kpi(P.d().riesgos.length, "Riesgos en total"));
+    $("mapa").textContent = ""; P.mapaCalor($("mapa"), "inh");
+    $("prio").textContent = "";
+    var lista = P.d().riesgos.slice().sort(function (a, b) { return P.inh(b).r - P.inh(a).r || b.i - a.i; });
+    $("prio").appendChild(RA.table([
+      { h: "#", f: function (r, i) { return i + 1; } }, { h: "ID", f: function (r) { return r.id; } }, { h: "Amenaza", f: function (r) { return r.amenaza; } },
+      { h: "P × I", f: function (r) { return r.p + " × " + r.i; } }, { h: "Nivel", f: function (r) { return P.chipNivel(P.inh(r)); } },
+      { h: "Acción", f: function (r) { return P.inh(r).n.accion; } }
+    ], lista));
+  }
+  resumen();
+  var defTrat = { tratamiento: "Mitigar", control: "", iso: [], responsable: "", estadoControl: "Pendiente", nuevoTratamiento: "" };
+  RA.crud({ mount: $("crud"), prefix: "R-G" + P.g(), agregar: "＋ Agregar riesgo", vacio: "Sin riesgos.",
+    fields: [
+      { k: "ambito", label: "Ámbito", type: "select", options: ["On premise", "Migración"] },
+      { k: "activo", label: "Activo", type: "select", options: function () { return P.opcionesActivos(true); }, req: true },
+      { k: "amenaza", label: "Amenaza", req: true }, { k: "vulnerabilidad", label: "Vulnerabilidad", req: true },
+      { k: "hallazgos", label: "Hallazgos vinculados (evidencia)", type: "checks", options: function () { return P.d().hallazgos.map(function (h) { return { v: h.id, l: h.id + " · " + h.falencia.slice(0, 48) }; }); }, vacio: "Aún no hay hallazgos." },
+      { k: "p", label: "Probabilidad (P)", type: "select", options: N5(P.PROB), def: 3, fromForm: Number },
+      { k: "i", label: "Impacto (I)", type: "select", options: N5(P.IMP), def: 3, fromForm: Number },
+      { k: "fuente", label: "Fuente de datos que justifica P e I", type: "textarea", req: true }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Ámbito", f: function (r) { return r.ambito; } }, { h: "Activo", f: function (r) { return P.activoNombre(r.activo); } },
+      { h: "Amenaza / vulnerabilidad", f: function (r) { var d = el("div"); d.appendChild(document.createTextNode(r.amenaza)); d.appendChild(el("br")); d.appendChild(el("small", "", r.vulnerabilidad)); return d; } },
+      { h: "P", cls: "num", f: function (r) { return r.p; } }, { h: "I", cls: "num", f: function (r) { return r.i; } },
+      { h: "R", f: function (r) { return P.chipNivel(P.inh(r)); } }, { h: "Justificación (fuente)", f: function (r) { return r.fuente; } }
+    ],
+    validar: function (row) { if (row.fuente.length < 25) return "Justifica P e I con una fuente de datos (mínimo 25 caracteres)."; },
+    get: function () { return P.d().riesgos; },
+    set: function (l) { P.d().riesgos = l.map(function (r) { return Object.assign({}, defTrat, r); }); P.guardar(); }, onChange: resumen
+  });
+})();
+</script>
+</body>
+</html>

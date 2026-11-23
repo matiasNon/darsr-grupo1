@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Tratamiento de riesgos</title>
+<meta name="description" content="Opción de tratamiento y control asociado a cada riesgo, seleccionado del catálogo del Anexo A de ISO/IEC 27001:2022.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Resumen del tratamiento">
+    <h2>Plan de tratamiento</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <section class="card" aria-label="Tratamiento por riesgo">
+    <h2>Tratamiento y control por riesgo (priorizado)</h2>
+    <p class="note">Todo riesgo <b>Alto o Crítico</b> debe tener opción de tratamiento, control descrito y al menos un control del Anexo A. Escribe los códigos separados por coma (por ejemplo <code>A.8.5, A.8.20</code>); se validan contra el catálogo de abajo. Si tras la verificación el riesgo queda sobre el criterio, registra un <b>nuevo tratamiento</b>.</p>
+    <div id="crud"></div>
+  </section>
+  <section class="card" aria-label="Catálogo ISO">
+    <h2>Catálogo de controles del Anexo A · ISO/IEC 27001:2022 (93)</h2>
+    <div class="filebox"><label for="buscar">Buscar por código o nombre</label><input id="buscar" type="search" placeholder="Ej.: A.8.5, cifrado, acceso…" autocomplete="off"></div>
+    <div id="cat"></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el;
+  P.cabecera("tratamiento.html");
+  function ordenados() { return P.d().riesgos.slice().sort(function (a, b) { return P.inh(b).r - P.inh(a).r; }); }
+  function kpis() {
+    var k = $("kpis"); k.textContent = ""; var s = P.stats(), d = P.d();
+    var altos = d.riesgos.filter(function (r) { return P.inh(r).r >= 10; });
+    k.appendChild(P.kpi(altos.length, "Riesgos altos o críticos")); k.appendChild(P.kpi(altos.filter(function (r) { return r.control && r.iso.length; }).length, "…con control ISO asignado", "k-bajo"));
+    P.TRAT.forEach(function (t) { k.appendChild(P.kpi(d.riesgos.filter(function (r) { return r.tratamiento === t; }).length, t)); });
+    k.appendChild(P.kpi(s.aplicados + " / " + s.controles, "Controles implementados"));
+    k.appendChild(P.kpi(d.riesgos.filter(function (r) { var q = P.resid(r); return q.verificado && q.r > P.umbral() && !r.nuevoTratamiento; }).length, "Sobre el criterio sin nuevo tratamiento", "k-alto"));
+  }
+  kpis();
+  var crud = RA.crud({ mount: $("crud"), prefix: "R", sinAgregar: true, sinBorrar: true, vacio: "Sin riesgos.",
+    fields: [
+      { k: "tratamiento", label: "Opción de tratamiento", type: "select", options: P.TRAT },
+      { k: "control", label: "Control propuesto (descripción)", type: "textarea" },
+      { k: "iso", label: "Controles ISO/IEC 27001:2022 (códigos)", toForm: function (v) { return (v || []).join(", "); }, fromForm: function (v) { return v.split(/\s*[,;]\s*/).filter(Boolean).map(function (x) { return x.toUpperCase(); }); } },
+      { k: "responsable", label: "Responsable" },
+      { k: "estadoControl", label: "Estado del control", type: "select", options: P.CTRL },
+      { k: "nuevoTratamiento", label: "Nuevo tratamiento (si el residual verificado supera el criterio)", type: "textarea" }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Riesgo", f: function (r) { var d = el("div"); d.appendChild(document.createTextNode(r.amenaza)); d.appendChild(el("br")); d.appendChild(el("small", "", P.activoNombre(r.activo))); return d; } },
+      { h: "Inherente", f: function (r) { return P.chipNivel(P.inh(r)); } }, { h: "Tratamiento", f: function (r) { return r.tratamiento; } },
+      { h: "Control propuesto", f: function (r) { return r.control || "—"; } },
+      { h: "Anexo A", f: function (r) { return (r.iso || []).map(function (c) { return c + " " + (P.ISO[c] || "(?)"); }).join("; ") || "—"; } },
+      { h: "Estado", f: function (r) { return r.estadoControl; } }, { h: "Responsable", f: function (r) { return r.responsable || "—"; } },
+      { h: "Nuevo tratamiento", f: function (r) { return r.nuevoTratamiento || "—"; } }
+    ],
+    validar: function (row, lista, id) {
+      var r = lista.filter(function (x) { return x.id === id; })[0] || {};
+      var malos = row.iso.filter(function (c) { return !P.ISO[c]; });
+      if (malos.length) return "Código(s) fuera del catálogo del Anexo A: " + malos.join(", ") + ".";
+      if (P.inh(r).r >= 10 && (!row.control || !row.iso.length)) return "Un riesgo Alto o Crítico requiere control descrito y al menos un control del Anexo A.";
+      if (P.inh(r).r >= 10 && !row.responsable) return "Asigna un responsable al control.";
+      var q = P.resid(Object.assign({}, r)); if (q.verificado && q.r > P.umbral() && !row.nuevoTratamiento) return "El riesgo residual verificado supera el criterio: describe el nuevo tratamiento.";
+    },
+    get: ordenados, set: function (l) { P.d().riesgos = l; P.guardar(); }, onChange: kpis
+  });
+  var usado = {}; P.d().riesgos.forEach(function (r) { (r.iso || []).forEach(function (c) { (usado[c] = usado[c] || []).push(r.id); }); });
+  function catalogo() {
+    var q = $("buscar").value.trim().toLowerCase();
+    var filas = Object.keys(P.ISO).filter(function (c) { return !q || c.toLowerCase().indexOf(q) >= 0 || P.ISO[c].toLowerCase().indexOf(q) >= 0; });
+    $("cat").textContent = "";
+    $("cat").appendChild(RA.table([{ h: "Código", f: function (c) { return c; } }, { h: "Control", f: function (c) { return P.ISO[c]; } },
+      { h: "Usado en", f: function (c) { return (usado[c] || []).join(", ") || "—"; } }], filas, "Sin coincidencias."));
+  }
+  $("buscar").addEventListener("input", catalogo); catalogo();
+})();
+</script>
+</body>
+</html>

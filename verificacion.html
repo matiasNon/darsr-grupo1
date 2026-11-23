@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Verificación y riesgo residual</title>
+<meta name="description" content="Resultados de las pruebas de verificación, riesgo residual y comparación automática con el riesgo inherente y el criterio de aceptación.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Resumen de la verificación">
+    <h2>Resumen</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card" aria-label="Pruebas">
+    <h2>1. Pruebas de verificación</h2>
+    <p class="note">Registra cada prueba (escaneo de puertos, pruebas sobre la aplicación, revisión de la configuración de AWS). Cuando una prueba queda <b>Aprobada</b> debes indicar la evidencia y la probabilidad (P) e impacto (I) <b>residuales</b>: con ellos el sistema recalcula el riesgo residual. Una prueba «Fallida» no reduce el riesgo.</p>
+    <div id="crud"></div>
+  </section>
+
+  <section class="card" aria-label="Comparación">
+    <h2>2. Riesgo residual vs. inherente vs. criterio de aceptación (≤ <span id="umbral"></span>)</h2>
+    <div id="comp"></div>
+  </section>
+
+  <section class="card" aria-label="Matrices de calor">
+    <h2>3. Matrices de calor: inherente y residual</h2>
+    <div class="cols2"><div><h3>Inherente</h3><div id="mInh"></div></div><div><h3>Residual</h3><div id="mRes"></div></div></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el;
+  P.cabecera("verificacion.html");
+  $("umbral").textContent = P.umbral();
+  var N0 = [{ v: "", l: "—" }].concat([1, 2, 3, 4, 5].map(function (n) { return { v: n, l: String(n) }; }));
+  function resumen() {
+    var k = $("kpis"); k.textContent = ""; var s = P.stats(), t = P.d().verificacion.pruebas;
+    k.appendChild(P.kpi(t.length, "Pruebas registradas"));
+    P.RESULT.forEach(function (r) { k.appendChild(P.kpi(t.filter(function (x) { return x.resultado === r; }).length, r, r === "Aprobada" ? "k-bajo" : r === "Fallida" ? "k-critico" : "")); });
+    k.appendChild(P.kpi(s.verificados + " / " + s.riesgos, "Riesgos con residual verificado"));
+    k.appendChild(P.kpi(s.sobre, "Riesgos sobre el criterio", s.sobre ? "k-alto" : "k-bajo"));
+    var r0 = s.inh, r1 = s.res; k.appendChild(P.kpi((r0.critico + r0.alto) + " → " + (r1.critico + r1.alto), "Altos + críticos: inherente → residual"));
+    $("comp").textContent = "";
+    var lista = P.d().riesgos.slice().sort(function (a, b) { return P.resid(b).r - P.resid(a).r; });
+    $("comp").appendChild(RA.table([
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Riesgo", f: function (r) { return r.amenaza; } },
+      { h: "Inherente", f: function (r) { return P.chipNivel(P.inh(r)); } },
+      { h: "Residual", f: function (r) { var q = P.resid(r); return el("span", "chip " + q.n.k, q.n.nombre + " · " + q.r + (q.verificado ? "" : " (sin verificar)")); } },
+      { h: "Reducción", cls: "num", f: function (r) { var d = P.inh(r).r - P.resid(r).r; return d > 0 ? "−" + d : "0"; } },
+      { h: "Criterio", f: function (r) { var e = P.estadoRiesgo(r); return el("span", "chip " + (e === "Dentro del criterio" ? "ok" : e === "Sobre el criterio" ? "warn" : "info"), e); } },
+      { h: "Nuevo tratamiento (si supera el criterio)", f: function (r) { var q = P.resid(r); return q.r > P.umbral() && q.verificado ? (r.nuevoTratamiento || "⚠ Falta justificar (módulo Tratamiento)") : "—"; } }
+    ], lista));
+    $("mInh").textContent = ""; $("mRes").textContent = ""; P.mapaCalor($("mInh"), "inh"); P.mapaCalor($("mRes"), "res");
+  }
+  resumen();
+  RA.crud({ mount: $("crud"), prefix: "V", agregar: "＋ Registrar prueba", vacio: "Sin pruebas.",
+    fields: [
+      { k: "riesgo", label: "Riesgo que verifica", type: "select", options: P.opcionesRiesgos, req: true },
+      { k: "prueba", label: "Prueba realizada", type: "textarea", req: true }, { k: "herramienta", label: "Herramienta / comando" },
+      { k: "resultado", label: "Resultado", type: "select", options: P.RESULT },
+      { k: "evidencia", label: "Evidencia del resultado (salida del comando, captura, identificador)", type: "textarea" },
+      { k: "pr", label: "Probabilidad residual (P)", type: "select", options: N0, fromForm: function (v) { return v === "" ? "" : Number(v); } },
+      { k: "ir", label: "Impacto residual (I)", type: "select", options: N0, fromForm: function (v) { return v === "" ? "" : Number(v); } }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Riesgo", f: function (r) { return r.riesgo; } }, { h: "Prueba", f: function (r) { var d = el("div"); d.appendChild(document.createTextNode(r.prueba)); d.appendChild(el("br")); d.appendChild(el("small", "", r.herramienta || "")); return d; } },
+      { h: "Resultado", f: function (r) { return el("span", "chip " + (r.resultado === "Aprobada" ? "ok" : r.resultado === "Fallida" ? "warn" : "info"), r.resultado); } },
+      { h: "Evidencia", f: function (r) { return r.evidencia || "—"; } },
+      { h: "P × I residual", f: function (r) { return r.pr && r.ir ? r.pr + " × " + r.ir + " = " + (r.pr * r.ir) : "—"; } }
+    ],
+    validar: function (row) {
+      if (row.resultado === "Aprobada") {
+        if (!row.pr || !row.ir) return "Una prueba aprobada debe indicar la probabilidad e impacto residuales.";
+        if (row.evidencia.length < 10) return "Una prueba aprobada debe registrar su evidencia.";
+        var r = P.d().riesgos.filter(function (x) { return x.id === row.riesgo; })[0];
+        if (r && (row.pr > r.p || row.ir > r.i)) return "El residual no puede superar al inherente (P " + r.p + ", I " + r.i + ").";
+      }
+    },
+    get: function () { return P.d().verificacion.pruebas; }, set: function (l) { P.d().verificacion.pruebas = l; P.guardar(); }, onChange: resumen
+  });
+})();
+</script>
+</body>
+</html>

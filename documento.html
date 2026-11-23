@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Documento técnico</title>
+<meta name="description" content="Documento técnico del proyecto generado automáticamente por el sistema a partir de los datos registrados.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card noprint" aria-label="Generar documento">
+    <h2>Documento técnico en PDF</h2>
+    <p class="note">El documento se arma solo con los datos registrados en el sistema (secciones 0 a 9). Pulsa <b>Generar PDF</b> y en el diálogo elige «Guardar como PDF» como destino (recomendado: tamaño A4, activar «Gráficos de fondo» para conservar los colores).</p>
+    <button class="primary" type="button" id="btnPdf">Generar PDF</button>
+    <h3>Revisión previa a la entrega</h3>
+    <ul class="list" id="check"></ul>
+  </section>
+  <div class="rep" id="rep"></div>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el, d = P.d(), m = d.meta, s = P.stats();
+  P.cabecera("documento.html", [{ label: "Generar PDF", cls: "primary", fn: imprimir }]);
+  $("btnPdf").addEventListener("click", imprimir);
+  function imprimir() { var t = document.title; document.title = "Documento tecnico " + m.org + " grupo " + P.g(); window.print(); setTimeout(function () { document.title = t; }, 1500); }
+
+  var rep = $("rep");
+  function sec(t) { var x = el("section", "card"); x.appendChild(el("h2", "", t)); rep.appendChild(x); return x; }
+  function h3(x, t) { x.appendChild(el("h3", "", t)); }
+  function p(x, t, cls) { var e = el("p", cls || "pl", t); x.appendChild(e); return e; }
+  function tabla(x, cols, filas, vacio) { x.appendChild(RA.table(cols, filas, vacio)); }
+  var C = function (h, f, cls) { return { h: h, f: f, cls: cls }; };
+
+  /* 0. Portada */
+  var s0 = el("section", "card cover"); s0.appendChild(el("h2", "", "0. " + m.titulo)); rep.appendChild(s0);
+  [m.org, "Grupo " + P.g() + " · Integrantes: " + m.integrantes.join(", "), "Docente: " + m.docente + " · " + m.asignatura + (m.sede ? " · Sede " + m.sede : ""),
+   "Fecha: " + (m.fecha || RA.hoy()), "Sistema: " + m.urlSistema, "Repositorio: " + m.urlRepo].forEach(function (t) { s0.appendChild(el("p", "", t)); });
+
+  /* 1. Panel */
+  var s1 = sec("1. Panel de resumen del proyecto"), k = el("div", "kpis"); s1.appendChild(k);
+  [[s.activos, "Activos"], [s.hallazgos, "Falencias"], [s.riesgos, "Riesgos"], [s.inh.critico + s.inh.alto, "Riesgos altos y críticos (inherentes)", "k-critico"],
+   [s.aplicados + "/" + s.controles, "Controles aplicados"], [s.avance + "%", "Avance de la migración"], [s.pruebasOk + "/" + s.pruebas, "Pruebas aprobadas"],
+   [s.sobre, "Riesgos sobre el criterio de aceptación", s.sobre ? "k-alto" : "k-bajo"]].forEach(function (x) { k.appendChild(P.kpi(x[0], x[1], x[2])); });
+  var sumI = d.riesgos.reduce(function (a, r) { return a + P.inh(r).r; }, 0), sumR = d.riesgos.reduce(function (a, r) { return a + P.resid(r).r; }, 0);
+  var ul = el("ul", "list"); s1.appendChild(ul);
+  ["Riesgo inherente: " + s.inh.critico + " críticos, " + s.inh.alto + " altos, " + s.inh.medio + " medios y " + s.inh.bajo + " bajos (suma " + sumI + " puntos).",
+   "Riesgo residual verificado: " + s.res.critico + " críticos, " + s.res.alto + " altos, " + s.res.medio + " medios y " + s.res.bajo + " bajos (suma " + sumR + " puntos); " + s.verificados + " de " + s.riesgos + " riesgos verificados.",
+   "Migración a AWS: " + s.avance + "% de avance en " + d.migracion.etapas.length + " etapas y " + d.migracion.evidencias.length + " evidencias registradas.",
+   "Criterio de aceptación: riesgo residual ≤ " + P.umbral() + "; riesgos sobre el criterio: " + s.sobre + "."].forEach(function (t) { ul.appendChild(el("li", "", t)); });
+
+  /* 2. Alcance */
+  var s2 = sec("2. Alcance del SGSI y criterio de aceptación del riesgo");
+  h3(s2, "Alcance"); p(s2, d.alcance.alcance); h3(s2, "Objetivos de la migración"); p(s2, d.alcance.objetivos);
+  h3(s2, "Criterio de aceptación del riesgo (R ≤ " + P.umbral() + ")"); p(s2, d.alcance.criterio);
+  h3(s2, "Escalas"); p(s2, "Probabilidad: " + P.PROB.join(" · ")); p(s2, "Impacto: " + P.IMP.join(" · ")); p(s2, "R = P × I: Bajo 1–5, Medio 6–9, Alto 10–16, Crítico 17–25.");
+
+  /* 3. Inventario */
+  var s3 = sec("3. Inventario de activos on premise");
+  tabla(s3, [C("ID", function (r) { return r.id; }), C("Activo", function (r) { return r.nombre; }), C("Tipo", function (r) { return r.tipo; }), C("Zona", function (r) { return r.zona; }),
+    C("IP", function (r) { return r.ip; }), C("Servicio", function (r) { return r.servicio; }), C("Clasificación", function (r) { return r.clasif; }), C("Responsable", function (r) { return r.responsable; })], d.activos, "Sin activos.");
+
+  /* 4. Amenazas, vulnerabilidades y evidencias */
+  var s4 = sec("4. Amenazas, vulnerabilidades y evidencias");
+  tabla(s4, [C("ID", function (r) { return r.id; }), C("Activo", function (r) { return P.activoNombre(r.activo); }), C("Vulnerabilidad", function (r) { return r.falencia; }),
+    C("Amenaza", function (r) { return r.amenaza; }), C("Evidencia", function (r) { return r.evidencia; })], d.hallazgos, "Sin hallazgos.");
+
+  /* 5. Matriz inherente */
+  var s5 = sec("5. Matriz de riesgo inherente"), ord = d.riesgos.slice().sort(function (a, b) { return P.inh(b).r - P.inh(a).r; });
+  h3(s5, "Matriz de calor"); P.mapaCalor(s5, "inh");
+  h3(s5, "Riesgos priorizados y justificación");
+  tabla(s5, [C("ID", function (r) { return r.id; }), C("Activo", function (r) { return P.activoNombre(r.activo); }), C("Amenaza", function (r) { return r.amenaza; }), C("P", function (r) { return r.p; }, "num"), C("I", function (r) { return r.i; }, "num"),
+    C("Riesgo inherente", function (r) { return P.chipNivel(P.inh(r)); }), C("Fuente de datos (justificación)", function (r) { return r.fuente; })], ord, "Sin riesgos.");
+
+  /* 6. Tratamiento */
+  var s6 = sec("6. Plan de tratamiento con controles ISO/IEC 27001:2022");
+  tabla(s6, [C("ID", function (r) { return r.id; }), C("Riesgo", function (r) { return P.chipNivel(P.inh(r)); }), C("Tratamiento", function (r) { return r.tratamiento; }), C("Control propuesto", function (r) { return r.control; }),
+    C("Anexo A", function (r) { return (r.iso || []).map(function (c) { return c + " " + P.ISO[c]; }).join("; "); }), C("Responsable", function (r) { return r.responsable; }), C("Estado", function (r) { return r.estadoControl; })], ord, "Sin tratamientos.");
+
+  /* 7. Migración */
+  var s7 = sec("7. Plan de migración, arquitectura AWS, responsabilidad compartida y evidencias"), a = d.migracion.arq;
+  h3(s7, "Plan de migración por etapas (avance " + s.avance + "%)");
+  tabla(s7, [C("ID", function (r) { return r.id; }), C("Etapa", function (r) { return r.nombre + ": " + r.descripcion; }), C("Responsable", function (r) { return r.responsable; }), C("Estado", function (r) { return r.estado; }),
+    C("Avance", function (r) { return (r.estado === "Completada" ? 100 : (+r.avance || 0)) + "%"; }, "num")], d.migracion.etapas, "Sin etapas.");
+  h3(s7, "Arquitectura AWS"); p(s7, "Región " + a.region + " · VPC " + a.vpc + " · Subred pública " + a.subredPublica + " · Subred privada " + a.subredPrivada); p(s7, a.descripcion);
+  tabla(s7, [C("ID", function (r) { return r.id; }), C("Componente", function (r) { return r.componente; }), C("Detalle", function (r) { return r.detalle; }), C("Ubicación", function (r) { return r.ubicacion; })], d.migracion.componentes, "Sin componentes.");
+  h3(s7, "Responsabilidad compartida");
+  tabla(s7, [C("Componente", function (r) { return r.componente; }), C("AWS", function (r) { return r.aws; }), C("Grupo (cliente)", function (r) { return r.grupo; })], d.migracion.responsabilidad, "Sin filas.");
+  h3(s7, "Evidencias de la implementación");
+  tabla(s7, [C("ID", function (r) { return r.id; }), C("Etapa", function (r) { return r.etapa; }), C("Tipo", function (r) { return r.tipo; }), C("Descripción", function (r) { return r.descripcion; }), C("Referencia", function (r) { return r.referencia; })], d.migracion.evidencias, "Aún no se registran evidencias.");
+
+  /* 8. Verificación */
+  var s8 = sec("8. Verificación: resultados de pruebas y riesgo residual");
+  h3(s8, "Resultados de las pruebas");
+  tabla(s8, [C("ID", function (r) { return r.id; }), C("Riesgo", function (r) { return r.riesgo; }), C("Prueba", function (r) { return r.prueba + (r.herramienta ? " (" + r.herramienta + ")" : ""); }), C("Resultado", function (r) { return r.resultado; }),
+    C("Evidencia", function (r) { return r.evidencia || "—"; })], d.verificacion.pruebas, "Sin pruebas.");
+  h3(s8, "Matrices de calor: inherente y residual");
+  var g = el("div", "grid2"), b1 = el("div"), b2 = el("div"); b1.appendChild(el("h3", "", "Inherente")); b2.appendChild(el("h3", "", "Residual verificado")); g.appendChild(b1); g.appendChild(b2); s8.appendChild(g);
+  P.mapaCalor(b1, "inh"); P.mapaCalor(b2, "res");
+  h3(s8, "Comparación con el riesgo inherente y el criterio de aceptación (R ≤ " + P.umbral() + ")");
+  tabla(s8, [C("ID", function (r) { return r.id; }), C("Inherente", function (r) { return P.chipNivel(P.inh(r)); }), C("Residual", function (r) { var q = P.resid(r); return el("span", "chip " + q.n.k, q.n.nombre + " · " + q.r); }),
+    C("Estado", function (r) { return P.estadoRiesgo(r); }), C("Nuevo tratamiento", function (r) { var q = P.resid(r); return q.verificado && q.r > P.umbral() ? (r.nuevoTratamiento || "Pendiente de justificar") : "—"; })], ord, "Sin riesgos.");
+
+  /* 9. Política */
+  var s9 = sec("9. Política de seguridad de la información y políticas específicas"), pg = d.politica.general;
+  [["Objetivo", pg.objetivo], ["Alcance", pg.alcance], ["Roles y responsabilidades", pg.roles], ["Marco normativo", pg.marco], ["Lineamientos", pg.lineamientos], ["Sanciones", pg.sanciones], ["Ciclo de revisión", pg.revision]].forEach(function (x) { h3(s9, x[0]); p(s9, x[1]); });
+  d.politica.especificas.forEach(function (x) { h3(s9, x.id + " · " + x.titulo + " (" + x.ambito + ")"); p(s9, x.texto); p(s9, "Riesgos que mitiga: " + x.riesgos.join(", "), "note"); });
+
+  /* Revisión previa */
+  var ck = $("check");
+  [[!!m.grupo, "Número de grupo definido"], [m.integrantes.length >= 2, "Integrantes en la portada"], [!/<usuario>|grupoN/.test(m.urlRepo + m.urlSistema), "URLs del sistema y del repositorio completas"],
+   [d.riesgos.every(function (r) { return r.fuente && r.fuente.length >= 25; }), "Cada riesgo está justificado con su fuente de datos"],
+   [d.riesgos.filter(function (r) { return P.inh(r).r >= 10; }).every(function (r) { return r.control && r.iso.length; }), "Riesgos altos y críticos con tratamiento y control ISO"],
+   [d.migracion.evidencias.length > 0, "Evidencias de implementación registradas"], [s.avance === 100, "Migración al 100%"], [s.verificados === s.riesgos, "Riesgo residual verificado en todos los riesgos"],
+   [s.sobre === 0, "Sin riesgos sobre el criterio de aceptación"]].forEach(function (c) {
+    var li = el("li"); li.appendChild(el("span", "chip " + (c[0] ? "ok" : "warn"), c[0] ? "✓ Listo" : "Pendiente")); li.appendChild(document.createTextNode(" " + c[1])); ck.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

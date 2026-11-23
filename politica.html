@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Política de seguridad de la información</title>
+<meta name="description" content="Estructura de la política general y políticas específicas on premise y on cloud, vinculadas a los riesgos que mitigan.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Política general">
+    <h2>1. Política general de seguridad de la información</h2>
+    <p class="note">Fundamentada en ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 (Marco de Ciberseguridad) y Ley 21.719 (Protección de Datos Personales).</p>
+    <div id="fGen"></div>
+  </section>
+  <section class="card" aria-label="Políticas específicas">
+    <h2>2. Políticas específicas (on premise y on cloud)</h2>
+    <p class="note">Cada política referencia los riesgos que mitiga. Todo riesgo Alto o Crítico debería quedar cubierto por al menos una política.</p>
+    <div id="cob"></div>
+    <div id="crud"></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el;
+  P.cabecera("politica.html");
+  var T = function (k, l, r) { return { k: k, label: l, type: "textarea", rows: r || 4, req: true }; };
+  P.form({ mount: $("fGen"), guardar: "Guardar política general",
+    fields: [T("objetivo", "Objetivo"), T("alcance", "Alcance"), T("roles", "Roles y responsabilidades"), T("marco", "Marco normativo"),
+             T("lineamientos", "Lineamientos", 8), T("sanciones", "Sanciones"), T("revision", "Ciclo de revisión")],
+    get: function () { return P.d().politica.general; }, set: function (v) { P.d().politica.general = v; P.guardar(); }
+  });
+  function cobertura() {
+    var c = $("cob"); c.textContent = ""; var d = P.d();
+    var sin = d.riesgos.filter(function (r) { return P.inh(r).r >= 10 && !d.politica.especificas.some(function (p) { return p.riesgos.indexOf(r.id) >= 0; }); });
+    c.appendChild(el("p", "msg" + (sin.length ? "" : " ok"), sin.length ? "Riesgos altos o críticos sin política: " + sin.map(function (r) { return r.id; }).join(", ") : "Todos los riesgos altos y críticos están cubiertos por al menos una política específica."));
+  }
+  cobertura();
+  RA.crud({ mount: $("crud"), prefix: "P", agregar: "＋ Agregar política específica", vacio: "Sin políticas específicas.",
+    fields: [
+      { k: "ambito", label: "Ámbito", type: "select", options: ["On premise", "On cloud"] }, { k: "titulo", label: "Título", req: true },
+      { k: "texto", label: "Texto de la política (una regla por línea)", type: "textarea", req: true },
+      { k: "riesgos", label: "Riesgos que mitiga", type: "checks", options: P.opcionesRiesgos, req: true }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Ámbito", f: function (r) { return r.ambito; } },
+      { h: "Política", f: function (r) { var d = el("div"); d.appendChild(el("b", "", r.titulo)); r.texto.split("\n").forEach(function (l) { d.appendChild(el("br")); d.appendChild(el("small", "", l)); }); return d; } },
+      { h: "Riesgos que mitiga", f: function (r) { return r.riesgos.join(", "); } }
+    ],
+    get: function () { return P.d().politica.especificas; }, set: function (l) { P.d().politica.especificas = l; P.guardar(); }, onChange: cobertura
+  });
+})();
+</script>
+</body>
+</html>

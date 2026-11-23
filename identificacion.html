@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Identificación de amenazas y vulnerabilidades</title>
+<meta name="description" content="Falencias de la arquitectura, la tienda web y la base de datos de TecnoNorte, cada una respaldada con su evidencia.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Resumen">
+    <h2>Falencias identificadas</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <section class="card" aria-label="Amenazas y vulnerabilidades">
+    <h2>Amenazas, vulnerabilidades y evidencias por activo</h2>
+    <p class="note">Cada hallazgo se respalda con evidencia verificable: archivo y línea del código entregado, script SQL o especificación técnica. Los que indican «a confirmar» se basan en la ausencia de evidencia y deben validarse.</p>
+    <div id="crud"></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$;
+  P.cabecera("identificacion.html");
+  var TIPOS = ["Arquitectura", "Tienda web", "Base de datos"];
+  function kpis() {
+    var k = $("kpis"); k.textContent = ""; var h = P.d().hallazgos;
+    k.appendChild(P.kpi(h.length, "Falencias en total"));
+    TIPOS.forEach(function (t) { k.appendChild(P.kpi(h.filter(function (x) { return x.tipo === t; }).length, t)); });
+    k.appendChild(P.kpi(h.filter(function (x) { return !P.d().riesgos.some(function (r) { return r.hallazgos.indexOf(x.id) >= 0; }); }).length, "Sin riesgo asociado", "k-medio"));
+  }
+  kpis();
+  RA.crud({ mount: $("crud"), prefix: "H", agregar: "＋ Agregar hallazgo", vacio: "Sin hallazgos.",
+    fields: [
+      { k: "activo", label: "Activo afectado", type: "select", options: function () { return P.opcionesActivos(false); }, req: true },
+      { k: "tipo", label: "Ámbito", type: "select", options: TIPOS },
+      { k: "falencia", label: "Vulnerabilidad / falencia", req: true },
+      { k: "amenaza", label: "Amenaza asociada", req: true },
+      { k: "evidencia", label: "Evidencia (archivo y línea, captura o especificación)", type: "textarea", req: true }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Activo", f: function (r) { return P.activoNombre(r.activo); } }, { h: "Ámbito", f: function (r) { return r.tipo; } },
+      { h: "Vulnerabilidad", f: function (r) { return r.falencia; } }, { h: "Amenaza", f: function (r) { return r.amenaza; } }, { h: "Evidencia", f: function (r) { return r.evidencia; } },
+      { h: "Riesgos", f: function (r) { return P.d().riesgos.filter(function (x) { return x.hallazgos.indexOf(r.id) >= 0; }).map(function (x) { return x.id; }).join(", ") || "—"; } }
+    ],
+    validar: function (row) { if (row.evidencia.length < 15) return "La evidencia debe indicar dónde se verificó (archivo, línea o documento)."; },
+    get: function () { return P.d().hallazgos; }, set: function (l) { P.d().hallazgos = l; P.guardar(); }, onChange: kpis
+  });
+})();
+</script>
+</body>
+</html>

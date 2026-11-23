@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARSR · Alcance del SGSI</title>
+<meta name="description" content="Datos del grupo, alcance del SGSI, objetivos de la migración y criterio de aceptación del riesgo.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section class="card" aria-label="Datos del grupo">
+    <h2>1. Datos del grupo y del proyecto</h2>
+    <p class="note">El número de grupo (N) actualiza en todo el proyecto los identificadores <b>R-GN-XX</b>, la red <b>10.N.0.0/16</b>, la base <b>darsr_gN</b> y los nombres del repositorio y de la URL.</p>
+    <div id="fGrupo"></div>
+  </section>
+
+  <section class="card" aria-label="Alcance del SGSI">
+    <h2>2. Alcance del SGSI, objetivos y criterio de aceptación</h2>
+    <p class="note">Se define antes de evaluar los riesgos. El umbral numérico se usa para comparar automáticamente el riesgo residual en Verificación.</p>
+    <div id="fAlcance"></div>
+  </section>
+
+  <section class="card" aria-label="Escala de evaluación">
+    <h2>3. Escalas de evaluación (R = P × I)</h2>
+    <div class="cols2">
+      <div><h3>Probabilidad (P)</h3><ul class="list" id="escP"></ul></div>
+      <div><h3>Impacto (I)</h3><ul class="list" id="escI"></ul></div>
+    </div>
+    <h3>Clasificación del riesgo</h3>
+    <div class="legend"><span class="chip bajo">Bajo 1–5 · Monitorear</span> <span class="chip medio">Medio 6–9 · Mejorar controles</span> <span class="chip alto">Alto 10–16 · Intervenir pronto</span> <span class="chip critico">Crítico 17–25 · Intervenir ya</span></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="proyecto.js"></script>
+<script>
+(function () {
+  var $ = RA.$, el = RA.el;
+  P.cabecera("alcance.html");
+  P.form({ mount: $("fGrupo"), guardar: "Guardar datos del grupo",
+    fields: [
+      { k: "grupo", label: "Número de grupo (N)", type: "number", min: 1, max: 255, req: true },
+      { k: "integrantes", label: "Integrantes (separados por coma)", req: true, toForm: function (v) { return (v || []).join(", "); }, fromForm: function (v) { return v.split(/\s*,\s*/).filter(Boolean); } },
+      { k: "org", label: "Organización" }, { k: "docente", label: "Docente" }, { k: "asignatura", label: "Asignatura" }, { k: "sede", label: "Sede" },
+      { k: "titulo", label: "Título del documento" }, { k: "fecha", label: "Fecha de entrega", type: "date" },
+      { k: "urlSistema", label: "URL del sistema (Cloudflare Pages)" }, { k: "urlRepo", label: "URL del repositorio (GitHub)" }
+    ],
+    get: function () { var m = P.d().meta; return Object.assign({}, m, { grupo: m.grupo || "" }); },
+    set: function (v) {
+      var m = P.d().meta, old = Object.assign({}, m);
+      if (String(v.grupo) !== String(m.grupo)) P.setGrupo(v.grupo);
+      var m2 = P.d().meta;
+      ["org", "titulo", "docente", "asignatura", "sede", "fecha"].forEach(function (k) { m2[k] = v[k]; });
+      m2.integrantes = v.integrantes;
+      if (v.urlSistema !== old.urlSistema) m2.urlSistema = v.urlSistema;
+      if (v.urlRepo !== old.urlRepo) m2.urlRepo = v.urlRepo;
+      P.guardar();
+    },
+    alGuardar: function () { setTimeout(function () { location.reload(); }, 600); }
+  });
+  P.form({ mount: $("fAlcance"), guardar: "Guardar alcance y criterio",
+    fields: [
+      { k: "alcance", label: "Alcance del SGSI", type: "textarea", rows: 6, req: true },
+      { k: "objetivos", label: "Objetivos de la migración", type: "textarea", rows: 6, req: true },
+      { k: "umbral", label: "Umbral de aceptación (R máximo aceptable, 1–25)", type: "number", min: 1, max: 25, req: true },
+      { k: "criterio", label: "Criterio de aceptación del riesgo", type: "textarea", rows: 4, req: true }
+    ],
+    get: function () { return P.d().alcance; },
+    set: function (v) { P.d().alcance = v; P.guardar(); }
+  });
+  P.PROB.forEach(function (t) { $("escP").appendChild(el("li", "", t)); });
+  P.IMP.forEach(function (t) { $("escI").appendChild(el("li", "", t)); });
+})();
+</script>
+</body>
+</html>
