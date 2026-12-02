@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Tratamiento de riesgos</title>
 <meta name="description" content="Opción de tratamiento y control asociado a cada riesgo, seleccionado del catálogo del Anexo A de ISO/IEC 27001:2022.">
@@ -10,17 +12,31 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 05 · TRATAMIENTO & CONTROLES</div>
+    <h1 class="page-title">Plan de Tratamiento y Controles ISO 27001</h1>
+    <p class="page-desc">Estrategias de mitigación, transferencia, evitación o aceptación, mapeadas a los 93 controles de seguridad del Anexo A de ISO/IEC 27001:2022.</p>
+  </div>
+
   <section class="card" aria-label="Resumen del tratamiento">
-    <h2>Plan de tratamiento</h2>
+    <div class="card-header">
+      <h2>Plan de tratamiento</h2>
+    </div>
     <div class="kpis" id="kpis"></div>
   </section>
+
   <section class="card" aria-label="Tratamiento por riesgo">
-    <h2>Tratamiento y control por riesgo (priorizado)</h2>
-    <p class="note">Todo riesgo <b>Alto o Crítico</b> debe tener opción de tratamiento, control descrito y al menos un control del Anexo A. Escribe los códigos separados por coma (por ejemplo <code>A.8.5, A.8.20</code>); se validan contra el catálogo de abajo. Si tras la verificación el riesgo queda sobre el criterio, registra un <b>nuevo tratamiento</b>.</p>
+    <div class="card-header">
+      <h2>Tratamiento y control por riesgo (priorizado)</h2>
+      <p class="note">Todo riesgo <b>Alto o Crítico</b> debe tener opción de tratamiento, control descrito y al menos un control del Anexo A. Escribe los códigos separados por coma (por ejemplo <code>A.8.5, A.8.20</code>); se validan contra el catálogo de abajo. Si tras la verificación el riesgo queda sobre el criterio, registra un <b>nuevo tratamiento</b>.</p>
+    </div>
     <div id="crud"></div>
   </section>
+
   <section class="card" aria-label="Catálogo ISO">
-    <h2>Catálogo de controles del Anexo A · ISO/IEC 27001:2022 (93)</h2>
+    <div class="card-header">
+      <h2>Catálogo de controles del Anexo A · ISO/IEC 27001:2022 (93)</h2>
+    </div>
     <div class="filebox"><label for="buscar">Buscar por código o nombre</label><input id="buscar" type="search" placeholder="Ej.: A.8.5, cifrado, acceso…" autocomplete="off"></div>
     <div id="cat"></div>
   </section>

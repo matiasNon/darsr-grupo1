@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Verificación y riesgo residual</title>
 <meta name="description" content="Resultados de las pruebas de verificación, riesgo residual y comparación automática con el riesgo inherente y el criterio de aceptación.">
@@ -10,24 +12,38 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 07 · VERIFICACIÓN TÉCNICA</div>
+    <h1 class="page-title">Verificación de Controles y Riesgo Residual</h1>
+    <p class="page-desc">Pruebas empíricas de seguridad (nmap, curl, inspección de código), cálculo del riesgo residual verificado y contraste contra el umbral de aceptación.</p>
+  </div>
+
   <section class="card" aria-label="Resumen de la verificación">
-    <h2>Resumen</h2>
+    <div class="card-header">
+      <h2>Resumen de verificación</h2>
+    </div>
     <div class="kpis" id="kpis"></div>
   </section>
 
   <section class="card" aria-label="Pruebas">
-    <h2>1. Pruebas de verificación</h2>
-    <p class="note">Registra cada prueba (escaneo de puertos, pruebas sobre la aplicación, revisión de la configuración de AWS). Cuando una prueba queda <b>Aprobada</b> debes indicar la evidencia y la probabilidad (P) e impacto (I) <b>residuales</b>: con ellos el sistema recalcula el riesgo residual. Una prueba «Fallida» no reduce el riesgo.</p>
+    <div class="card-header">
+      <h2>1. Pruebas de verificación empírica</h2>
+      <p class="note">Registra cada prueba (escaneo de puertos, pruebas sobre la aplicación, revisión de la configuración de AWS). Cuando una prueba queda <b>Aprobada</b> debes indicar la evidencia y la probabilidad (P) e impacto (I) <b>residuales</b>: con ellos el sistema recalcula el riesgo residual. Una prueba «Fallida» no reduce el riesgo.</p>
+    </div>
     <div id="crud"></div>
   </section>
 
   <section class="card" aria-label="Comparación">
-    <h2>2. Riesgo residual vs. inherente vs. criterio de aceptación (≤ <span id="umbral"></span>)</h2>
+    <div class="card-header">
+      <h2>2. Riesgo residual vs. inherente vs. criterio de aceptación (≤ <span id="umbral"></span>)</h2>
+    </div>
     <div id="comp"></div>
   </section>
 
   <section class="card" aria-label="Matrices de calor">
-    <h2>3. Matrices de calor: inherente y residual</h2>
+    <div class="card-header">
+      <h2>3. Matrices de calor: inherente y residual</h2>
+    </div>
     <div class="cols2"><div><h3>Inherente</h3><div id="mInh"></div></div><div><h3>Residual</h3><div id="mRes"></div></div></div>
   </section>
 </main>

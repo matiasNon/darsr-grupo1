@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Política de seguridad de la información</title>
 <meta name="description" content="Estructura de la política general y políticas específicas on premise y on cloud, vinculadas a los riesgos que mitigan.">
@@ -10,14 +12,25 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 08 · POLÍTICA DE SEGURIDAD</div>
+    <h1 class="page-title">Políticas de Seguridad de la Información</h1>
+    <p class="page-desc">Estructura normativa general basada en Ley 21.663, Ley 21.719 e ISO 27001, y políticas específicas para entornos on premise y nube AWS.</p>
+  </div>
+
   <section class="card" aria-label="Política general">
-    <h2>1. Política general de seguridad de la información</h2>
-    <p class="note">Fundamentada en ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 (Marco de Ciberseguridad) y Ley 21.719 (Protección de Datos Personales).</p>
+    <div class="card-header">
+      <h2>1. Política general de seguridad de la información</h2>
+      <p class="note">Fundamentada en ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 (Marco de Ciberseguridad) y Ley 21.719 (Protección de Datos Personales).</p>
+    </div>
     <div id="fGen"></div>
   </section>
+
   <section class="card" aria-label="Políticas específicas">
-    <h2>2. Políticas específicas (on premise y on cloud)</h2>
-    <p class="note">Cada política referencia los riesgos que mitiga. Todo riesgo Alto o Crítico debería quedar cubierto por al menos una política.</p>
+    <div class="card-header">
+      <h2>2. Políticas específicas (on premise y on cloud)</h2>
+      <p class="note">Cada política referencia los riesgos que mitiga. Todo riesgo Alto o Crítico debería quedar cubierto por al menos una política.</p>
+    </div>
     <div id="cob"></div>
     <div id="crud"></div>
   </section>

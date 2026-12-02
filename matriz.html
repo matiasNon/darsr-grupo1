@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Matriz de riesgos</title>
 <meta name="description" content="Matriz de riesgos R = P × I de TecnoNorte con clasificación automática, matriz de calor 5×5 y priorización.">
@@ -10,22 +12,39 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 04 · EVALUACIÓN DE RIESGOS</div>
+    <h1 class="page-title">Matriz de Riesgo Inherente (R = P × I)</h1>
+    <p class="page-desc">Evaluación cuantitativa y cualitativa según ISO/IEC 27001:2022, justificación empírica de probabilidad e impacto, y mapa de calor 5×5.</p>
+  </div>
+
   <section class="card" aria-label="Distribución">
-    <h2>Riesgo inherente por nivel</h2>
+    <div class="card-header">
+      <h2>Riesgo inherente por nivel</h2>
+    </div>
     <div class="kpis" id="kpis"></div>
   </section>
+
   <section class="card" aria-label="Registro de riesgos">
-    <h2>Registro de riesgos (R-GN-XX)</h2>
-    <p class="note">R = P × I con escala 1–5. Cada riesgo exige la <b>fuente de datos</b> que justifica la probabilidad y el impacto. Bajo 1–5 · Medio 6–9 · Alto 10–16 · Crítico 17–25. Incluye los riesgos de la infraestructura on premise y los del propio proceso de migración.</p>
+    <div class="card-header">
+      <h2>Registro de riesgos (R-G1-XX)</h2>
+      <p class="note">R = P × I con escala 1–5. Cada riesgo exige la <b>fuente de datos</b> que justifica la probabilidad y el impacto. Bajo 1–5 · Medio 6–9 · Alto 10–16 · Crítico 17–25. Incluye los riesgos de la infraestructura on premise y los del propio proceso de migración.</p>
+    </div>
     <div id="crud"></div>
   </section>
+
   <section class="card" aria-label="Matriz de calor">
-    <h2>Matriz de calor inherente</h2>
+    <div class="card-header">
+      <h2>Matriz de calor inherente</h2>
+    </div>
     <div id="mapa"></div>
     <div class="legend"><span class="chip bajo">Bajo</span> <span class="chip medio">Medio</span> <span class="chip alto">Alto</span> <span class="chip critico">Crítico</span></div>
   </section>
+
   <section class="card" aria-label="Priorización">
-    <h2>Priorización automática</h2>
+    <div class="card-header">
+      <h2>Priorización automática</h2>
+    </div>
     <div id="prio"></div>
   </section>
 </main>

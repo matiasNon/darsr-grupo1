@@ -13,7 +13,6 @@ var ISO = {
 };
 P.ISO = ISO; RA.ISO = ISO;
 P.CLASIF = ["Pública", "Interna", "Confidencial", "Restringida"];
-P.ZONAS = ["Internet / ISP", "DMZ", "LAN Usuarios", "LAN Servidores", "AWS · cuenta", "AWS · subred pública", "AWS · subred privada"];
 P.TIPOS = ["Red", "Servidor", "Aplicación", "Datos", "Estación de trabajo", "Servicio externo"];
 P.TRAT = ["Mitigar", "Evitar", "Transferir", "Aceptar"];
 P.ESTADOS = ["Pendiente", "En curso", "Completada", "Bloqueada"];
@@ -31,34 +30,51 @@ P.semilla = function () {
   var web = "Administrador de la tienda", bd = "Administrador de BD", red = "Administrador de red";
   return {
     app: "DARSR", version: 1,
-    meta: { org: "TecnoNorte", titulo: "Migración segura de la infraestructura on premise a AWS", grupo: "", integrantes: ["Matias Nonque", "Diego Barraza"],
-      docente: "Daniel Ruz Moreno", asignatura: "Diseño de Arquitectura de Redes Seguras", sede: "La Serena", urlSistema: "https://darsr-grupoN.pages.dev", urlRepo: "https://github.com/<usuario>/darsr-grupoN", fecha: "" },
+    meta: { org: "TecnoNorte", titulo: "Migración segura de la infraestructura on premise a AWS", grupo: "1", integrantes: ["Matias Nonque", "Diego Barraza", "Sergio Cubelli"],
+      docente: "Daniel Ruz Moreno", asignatura: "Diseño de Arquitectura de Redes Seguras", sede: "La Serena", urlSistema: "https://darsr-grupo1.pages.dev", urlRepo: "https://github.com/matiasNon/darsr-grupo1", fecha: "" },
     alcance: {
-      alcance: "El SGSI cubre la tienda web TecnoNorte (aplicación PHP), su base de datos darsr_tienda (MariaDB) y la infraestructura de red on premise que los soporta (router de borde, switches, DMZ, LAN de usuarios y LAN de servidores), además de su migración a la VPC 10.N.0.0/16 en AWS (cuenta del grupo). Incluye los datos personales de clientes (nombre, RUT, correo, teléfono y dirección). Queda fuera la infraestructura del proveedor de Internet y los dispositivos personales del personal.",
+      alcance: "El SGSI cubre la tienda web TecnoNorte (aplicación PHP), su base de datos darsr_tienda (MariaDB) y la infraestructura de red on premise que los soporta (router de borde, switches, DMZ, LAN de usuarios y LAN de servidores), además de su migración a la VPC 10.1.0.0/16 en AWS (cuenta del grupo). Incluye los datos personales de clientes (nombre, RUT, correo, teléfono y dirección). Queda fuera la infraestructura del proveedor de Internet y los dispositivos personales del personal.",
       objetivos: "1. Migrar la tienda y la base de datos a AWS sin perder datos ni disponibilidad.\n2. Corregir las falencias de seguridad detectadas antes de exponer el servicio en la nube.\n3. Proteger los datos personales de los clientes (Ley 21.719) y mantener trazabilidad de la actividad.\n4. Mantener el costo dentro de la capa gratuita de AWS.\n5. Demostrar con pruebas que los riesgos quedan bajo el criterio de aceptación.",
       umbral: 9,
       criterio: "Se acepta un riesgo residual de nivel Medio o inferior (R ≤ 9, escala 1–25). Todo riesgo residual Alto (10–16) o Crítico (17–25) exige un nuevo tratamiento y su aprobación explícita. Los riesgos sobre datos personales no se aceptan por encima de R = 6."
     },
     activos: [
-      { id: "A-01", nombre: "Router de borde", tipo: "Red", zona: "Internet / ISP", ip: "200.100.0.6/29 (G0/0.100); G0/0.99 con IP del proveedor", servicio: "Cisco IOS: NAT inside/outside, gateway de la DMZ", clasif: "Interna", responsable: red },
-      { id: "A-02", nombre: "Switch DMZ", tipo: "Red", zona: "DMZ", ip: "—", servicio: "Cisco: VLAN 99 y 100, troncal hacia el router", clasif: "Interna", responsable: red },
-      { id: "A-03", nombre: "Servidor web", tipo: "Servidor", zona: "DMZ", ip: "200.100.0.1/29", servicio: "Ubuntu Server 24.04: Apache 2.4 + PHP 8.3 (80), SSH (22)", clasif: "Confidencial", responsable: web },
-      { id: "A-04", nombre: "Servidor de base de datos", tipo: "Servidor", zona: "DMZ", ip: "200.100.0.3/29", servicio: "Ubuntu Server 24.04: MariaDB 10.11 (3306), SSH (22)", clasif: "Restringida", responsable: bd },
-      { id: "A-05", nombre: "Aplicación tienda web TecnoNorte", tipo: "Aplicación", zona: "DMZ", ip: "200.100.0.1/29", servicio: "index, carrito, checkout, admin, config, backup/ (HTTP 80)", clasif: "Confidencial", responsable: web },
-      { id: "A-06", nombre: "Base de datos darsr_tienda", tipo: "Datos", zona: "DMZ", ip: "200.100.0.3/29", servicio: "Tablas productos, clientes (RUT y datos personales), pedidos, detalle_pedido", clasif: "Restringida", responsable: bd },
-      { id: "A-07", nombre: "Router (gateways LAN)", tipo: "Red", zona: "LAN Usuarios", ip: "192.168.10.1/24 (G0/1, DHCP); 192.168.20.1/24 (G0/2)", servicio: "Gateway VLAN 10 y VLAN 20; servidor DHCP de usuarios", clasif: "Interna", responsable: red },
-      { id: "A-08", nombre: "Switch de acceso VLAN 10", tipo: "Red", zona: "LAN Usuarios", ip: "—", servicio: "Cisco: puertos de acceso VLAN 10", clasif: "Interna", responsable: red },
-      { id: "A-09", nombre: "Estación de trabajo / auditoría", tipo: "Estación de trabajo", zona: "LAN Usuarios", ip: "DHCP (192.168.10.0/24)", servicio: "Cliente de la LAN de usuarios y equipo de auditoría", clasif: "Interna", responsable: "Personal TI" },
-      { id: "A-10", nombre: "Switch 2 de acceso VLAN 20", tipo: "Red", zona: "LAN Servidores", ip: "—", servicio: "Cisco: puertos de acceso VLAN 20", clasif: "Interna", responsable: red },
-      { id: "A-11", nombre: "Servidor de archivos", tipo: "Servidor", zona: "LAN Servidores", ip: "192.168.20.10/24", servicio: "Ubuntu Server: Samba (445), carpetas compartidas, SSH (22)", clasif: "Confidencial", responsable: "Administrador de servidores" },
-      { id: "A-12", nombre: "Enlace de Internet (ISP)", tipo: "Servicio externo", zona: "Internet / ISP", ip: "IP del proveedor", servicio: "Enlace WAN conectado al Switch DMZ (VLAN 99)", clasif: "Pública", responsable: "Proveedor de Internet" }
+      { id: "A-01", diagrama: "Sí", nombre: "Router de borde", tipo: "Red", zona: "Internet / ISP", ip: "200.100.0.6/29 (G0/0.100); G0/0.99 con IP del proveedor", servicio: "Cisco IOS: NAT inside/outside, gateway de la DMZ", clasif: "Interna", responsable: red },
+      { id: "A-02", diagrama: "Sí", nombre: "Switch DMZ", tipo: "Red", zona: "DMZ", ip: "—", servicio: "Cisco: VLAN 99 y 100, troncal hacia el router", clasif: "Interna", responsable: red },
+      { id: "A-03", diagrama: "Sí", nombre: "Servidor web", tipo: "Servidor", zona: "DMZ", ip: "200.100.0.1/29", servicio: "Ubuntu Server 24.04: Apache 2.4 + PHP 8.3 (80), SSH (22)", clasif: "Confidencial", responsable: web },
+      { id: "A-04", diagrama: "Sí", nombre: "Servidor de base de datos", tipo: "Servidor", zona: "DMZ", ip: "200.100.0.3/29", servicio: "Ubuntu Server 24.04: MariaDB 10.11 (3306), SSH (22)", clasif: "Restringida", responsable: bd },
+      { id: "A-05", diagrama: "No", nombre: "Aplicación tienda web TecnoNorte", tipo: "Aplicación", zona: "DMZ", ip: "200.100.0.1/29", servicio: "index, carrito, checkout, admin, config, backup/ (HTTP 80)", clasif: "Confidencial", responsable: web },
+      { id: "A-06", diagrama: "No", nombre: "Base de datos darsr_tienda", tipo: "Datos", zona: "DMZ", ip: "200.100.0.3/29", servicio: "Tablas productos, clientes (RUT y datos personales), pedidos, detalle_pedido", clasif: "Restringida", responsable: bd },
+      { id: "A-07", diagrama: "No", nombre: "Router (gateways LAN)", tipo: "Red", zona: "LAN Usuarios", ip: "192.168.10.1/24 (G0/1, DHCP); 192.168.20.1/24 (G0/2)", servicio: "Gateway VLAN 10 y VLAN 20; servidor DHCP de usuarios", clasif: "Interna", responsable: red },
+      { id: "A-08", diagrama: "Sí", nombre: "Switch de acceso VLAN 10", tipo: "Red", zona: "LAN Usuarios", ip: "—", servicio: "Cisco: puertos de acceso VLAN 10", clasif: "Interna", responsable: red },
+      { id: "A-09", diagrama: "Sí", nombre: "Estación de trabajo / auditoría", tipo: "Estación de trabajo", zona: "LAN Usuarios", ip: "DHCP (192.168.10.0/24)", servicio: "Cliente de la LAN de usuarios y equipo de auditoría", clasif: "Interna", responsable: "Personal TI" },
+      { id: "A-10", diagrama: "Sí", nombre: "Switch 2 de acceso VLAN 20", tipo: "Red", zona: "LAN Servidores", ip: "—", servicio: "Cisco: puertos de acceso VLAN 20", clasif: "Interna", responsable: red },
+      { id: "A-11", diagrama: "Sí", nombre: "Servidor de archivos", tipo: "Servidor", zona: "LAN Servidores", ip: "192.168.20.10/24", servicio: "Ubuntu Server: Samba (445), carpetas compartidas, SSH (22)", clasif: "Confidencial", responsable: "Administrador de servidores" },
+      { id: "A-12", diagrama: "Sí", nombre: "Enlace de Internet (ISP)", tipo: "Servicio externo", zona: "Internet / ISP", ip: "IP del proveedor", servicio: "Enlace WAN conectado al Switch DMZ (VLAN 99)", clasif: "Pública", responsable: "Proveedor de Internet" }
     ],
+    zonas: [
+      { id: "Z-01", nombre: "Internet / ISP", detalle: "VLAN 99", nota: "" },
+      { id: "Z-02", nombre: "DMZ", detalle: "200.100.0.0/29 · VLAN 100", nota: "Web y BD en el mismo segmento, sin filtrado (H-07, H-14)" },
+      { id: "Z-03", nombre: "LAN Usuarios", detalle: "192.168.10.0/24 · VLAN 10", nota: "" },
+      { id: "Z-04", nombre: "LAN Servidores", detalle: "192.168.20.0/24 · VLAN 20", nota: "" }
+    ],
+    enlaces: [
+      { id: "L-01", de: "A-12", a: "A-01", etiqueta: "WAN", curva: "No" },
+      { id: "L-02", de: "A-01", a: "A-02", etiqueta: "G0/0.100", curva: "No" },
+      { id: "L-03", de: "A-01", a: "A-08", etiqueta: "G0/1", curva: "No" },
+      { id: "L-04", de: "A-01", a: "A-10", etiqueta: "G0/2", curva: "No" },
+      { id: "L-05", de: "A-02", a: "A-03", etiqueta: "", curva: "No" },
+      { id: "L-06", de: "A-02", a: "A-04", etiqueta: "", curva: "No" },
+      { id: "L-07", de: "A-08", a: "A-09", etiqueta: "", curva: "No" },
+      { id: "L-08", de: "A-10", a: "A-11", etiqueta: "", curva: "No" }
+    ],
+    posiciones: { topo: { "A-12": [30, 150], "A-01": [210, 157], "A-02": [410, 100], "A-03": [570, 62], "A-04": [570, 130], "A-08": [230, 290], "A-09": [40, 283], "A-10": [480, 290], "A-11": [660, 290] } },
     hallazgos: [
       { id: "H-01", activo: "A-05", tipo: "Tienda web", falencia: "Inyección SQL en el buscador de productos", amenaza: "Un atacante sin cuenta manipula la consulta para leer o modificar la base de datos", evidencia: "web/index.php línea 3: $sql = \"SELECT * FROM productos WHERE nombre LIKE '%$q%'\" — el parámetro q se concatena sin sanear ni usar consultas preparadas." },
-      { id: "H-02", activo: "A-06", tipo: "Base de datos", falencia: "Usuario de aplicación con todos los privilegios y acceso desde cualquier host", amenaza: "Con la credencial filtrada se controla todo el servidor de BD y se accede desde cualquier lugar", evidencia: "bd/darsr_tienda.sql líneas 67–68: CREATE USER 'tienda'@'%' … GRANT ALL PRIVILEGES ON *.* TO 'tienda'@'%'." },
+      { id: "H-02", activo: "A-06", tipo: "Base de datos", falencia: "Usuario de aplicación con todos los privilegios y acceso desde cualquier host", amenaza: "Con la credencial filtrada se controla todo el servidor de BD y se accede desde cualquier lugar", evidencia: "bd/darsr_tienda.sql líneas 65–66: CREATE USER 'tienda'@'%' … GRANT ALL PRIVILEGES ON *.* TO 'tienda'@'%'." },
       { id: "H-03", activo: "A-05", tipo: "Tienda web", falencia: "Panel de administración sin autenticación", amenaza: "Cualquier visitante lista pedidos con nombre, RUT, correo, teléfono y dirección de los clientes", evidencia: "web/admin.php no verifica sesión ni credenciales; el enlace «Admin» está en el menú público (web/header.php)." },
       { id: "H-04", activo: "A-05", tipo: "Tienda web", falencia: "Respaldo de configuración publicado en el sitio", amenaza: "Descarga directa de las credenciales de la base de datos", evidencia: "web/backup/config.php.bak es idéntico a config.php y queda servido por Apache en /backup/config.php.bak." },
-      { id: "H-05", activo: "A-05", tipo: "Tienda web", falencia: "Credenciales de la BD escritas en el código y con clave débil", amenaza: "Filtración por el repositorio, el respaldo o el servidor; clave adivinable", evidencia: "web/config.php: $DB_USER y $DB_PASS definidos en texto plano (valor omitido en este documento: clave débil y predecible). La misma clave está en el script SQL (línea 67)." },
+      { id: "H-05", activo: "A-05", tipo: "Tienda web", falencia: "Credenciales de la BD escritas en el código y con clave débil", amenaza: "Filtración por el repositorio, el respaldo o el servidor; clave adivinable", evidencia: "web/config.php: $DB_USER y $DB_PASS definidos en texto plano (valor omitido en este documento: clave débil y predecible). La misma clave está en el script SQL (línea 65)." },
       { id: "H-06", activo: "A-03", tipo: "Arquitectura", falencia: "Tráfico en HTTP sin cifrado", amenaza: "Interceptación de datos personales del checkout y de la sesión del carrito", evidencia: "Especificación técnica: la tienda se sirve por HTTP (puerto 80) y no hay HTTPS (443)." },
       { id: "H-07", activo: "A-04", tipo: "Arquitectura", falencia: "Servidor de base de datos en la DMZ con dirección IP pública", amenaza: "MariaDB (3306) alcanzable desde Internet y desde el servidor web comprometido", evidencia: "Especificación: BD en 200.100.0.3/29 (segmento DMZ). README del repositorio indica abrir bind-address para conexiones remotas." },
       { id: "H-08", activo: "A-05", tipo: "Tienda web", falencia: "Sin protección CSRF y sesión sin endurecer", amenaza: "Acciones forzadas en nombre del usuario; robo o fijación de sesión", evidencia: "Los formularios de carrito.php y checkout.php no usan token; web/config.php llama session_start() sin cookies Secure/HttpOnly/SameSite." },
@@ -72,85 +88,85 @@ P.semilla = function () {
       { id: "H-16", activo: "A-01", tipo: "Arquitectura", falencia: "Sin registro ni monitoreo centralizado de la actividad", amenaza: "Incidentes no detectados y sin evidencia forense", evidencia: "La especificación no describe servidor de logs, SIEM ni respaldos (ausencia de evidencia: a confirmar con el docente)." }
     ],
     riesgos: [
-      R("R-GN-01", "On premise", "A-05", "Extracción o alteración de la base de datos mediante inyección SQL", "Consulta concatenada en el buscador", ["H-01"], 5, 5,
+      R("R-G1-01", "On premise", "A-05", "Extracción o alteración de la base de datos mediante inyección SQL", "Consulta concatenada en el buscador", ["H-01"], 5, 5,
         "P=5: explotable sin autenticación con herramientas públicas (sqlmap); OWASP Top 10 2021 A03. I=5: da acceso a la tabla clientes (datos personales) y a modificar pedidos. Evidencia H-01 (index.php:3).", "Mitigar",
         "Consultas preparadas (mysqli prepare) y validación de entrada; usuario de BD sin FILE ni privilegios globales; WAF si hay presupuesto.", ["A.8.28", "A.8.26", "A.8.29"], "Equipo de desarrollo"),
-      R("R-GN-02", "On premise", "A-06", "Control total del servidor de BD con la credencial de la aplicación", "Usuario 'tienda'@'%' con ALL PRIVILEGES sobre *.*", ["H-02", "H-05"], 4, 5,
+      R("R-G1-02", "On premise", "A-06", "Control total del servidor de BD con la credencial de la aplicación", "Usuario 'tienda'@'%' con ALL PRIVILEGES sobre *.*", ["H-02", "H-05"], 4, 5,
         "P=4: credencial débil y repetida en tres archivos, usable desde cualquier host. I=5: acceso total a todos los datos y bases. Evidencia H-02 y H-05.", "Mitigar",
-        "Usuario con SELECT/INSERT/UPDATE sobre darsr_gN únicamente, restringido al Security Group del servidor web; clave robusta y rotada.", ["A.8.2", "A.8.3", "A.5.15", "A.5.18"], bd),
-      R("R-GN-03", "On premise", "A-05", "Lectura de pedidos y datos de clientes por cualquier visitante", "admin.php sin autenticación", ["H-03"], 5, 4,
+        "Usuario con SELECT/INSERT/UPDATE sobre darsr_g1 únicamente, restringido al Security Group del servidor web; clave robusta y rotada.", ["A.8.2", "A.8.3", "A.5.15", "A.5.18"], bd),
+      R("R-G1-03", "On premise", "A-05", "Lectura de pedidos y datos de clientes por cualquier visitante", "admin.php sin autenticación", ["H-03"], 5, 4,
         "P=5: la página es pública y está enlazada en el menú. I=4: expone RUT, correo, teléfono y dirección de clientes (Ley 21.719). Evidencia H-03.", "Mitigar",
         "Autenticación con usuario individual y contraseña con hash, o restricción por IP/VPN; sesión con cookies Secure/HttpOnly; registro de accesos.", ["A.5.15", "A.8.5", "A.8.3", "A.5.34"], web),
-      R("R-GN-04", "On premise", "A-05", "Obtención de las credenciales de la BD descargando el respaldo", "backup/config.php.bak accesible por HTTP", ["H-04"], 5, 4,
+      R("R-G1-04", "On premise", "A-05", "Obtención de las credenciales de la BD descargando el respaldo", "backup/config.php.bak accesible por HTTP", ["H-04"], 5, 4,
         "P=5: basta una petición GET; los buscadores y escáneres revisan rutas de respaldos (.bak). I=4: entrega la clave de la BD. Evidencia H-04.", "Evitar",
         "Eliminar backup/ del sitio publicado, bloquear extensiones .bak/.old y guardar respaldos fuera del directorio web.", ["A.8.9", "A.5.17", "A.8.3"], web),
-      R("R-GN-05", "On premise", "A-05", "Filtración de credenciales almacenadas en el código", "Clave débil escrita en texto plano en config.php, en el respaldo .bak y en el SQL", ["H-05"], 4, 4,
+      R("R-G1-05", "On premise", "A-05", "Filtración de credenciales almacenadas en el código", "Clave débil escrita en texto plano en config.php, en el respaldo .bak y en el SQL", ["H-05"], 4, 4,
         "P=4: el código se comparte por repositorio y la clave es débil. I=4: permite conectar a la BD. Evidencia H-05.", "Mitigar",
         "Credenciales fuera del código y del repositorio (archivo fuera de /var/www o AWS Secrets Manager / Parameter Store), clave robusta y rotación.", ["A.5.17", "A.8.4", "A.8.9"], web),
-      R("R-GN-06", "On premise", "A-03", "Interceptación de datos personales y de la sesión en tránsito", "Servicio sólo en HTTP (80)", ["H-06"], 4, 4,
+      R("R-G1-06", "On premise", "A-03", "Interceptación de datos personales y de la sesión en tránsito", "Servicio sólo en HTTP (80)", ["H-06"], 4, 4,
         "P=4: tráfico en claro captable en cualquier punto de la ruta (Wi-Fi, ISP). I=4: datos personales del checkout. Evidencia H-06.", "Mitigar",
         "HTTPS con certificado válido, redirección 80→443, HSTS y cookies Secure.", ["A.8.24", "A.5.14", "A.8.20"], web),
-      R("R-GN-07", "On premise", "A-04", "Acceso directo a MariaDB desde Internet o desde el servidor web comprometido", "BD en la DMZ con IP pública y bind-address abierto", ["H-07", "H-14"], 4, 5,
+      R("R-G1-07", "On premise", "A-04", "Acceso directo a MariaDB desde Internet o desde el servidor web comprometido", "BD en la DMZ con IP pública y bind-address abierto", ["H-07", "H-14"], 4, 5,
         "P=4: el puerto 3306 es objetivo habitual de escaneo y fuerza bruta. I=5: contiene todos los datos personales. Evidencia H-07 y H-14.", "Mitigar",
         "BD en subred privada sin IP pública; 3306 sólo desde el Security Group del servidor web.", ["A.8.20", "A.8.22", "A.8.21"], red),
-      R("R-GN-08", "On premise", "A-06", "Divulgación y uso indebido de datos personales de clientes", "Datos personales sin cifrado, sin minimización ni aviso de privacidad", ["H-11"], 3, 5,
-        "P=3: depende de que falle otro control (R-GN-01 a R-GN-04). I=5: infracción a la Ley 21.719 y daño a los titulares. Evidencia H-11.", "Mitigar",
+      R("R-G1-08", "On premise", "A-06", "Divulgación y uso indebido de datos personales de clientes", "Datos personales sin cifrado, sin minimización ni aviso de privacidad", ["H-11"], 3, 5,
+        "P=3: depende de que falle otro control (R-G1-01 a R-G1-04). I=5: infracción a la Ley 21.719 y daño a los titulares. Evidencia H-11.", "Mitigar",
         "Cifrado en reposo (volúmenes EBS cifrados), minimizar datos del checkout, aviso de privacidad y acceso por mínimo privilegio.", ["A.5.34", "A.8.24", "A.8.11", "A.5.31"], bd),
-      R("R-GN-09", "On premise", "A-03", "Acceso remoto no autorizado a los servidores", "Credenciales por defecto y SSH publicado", ["H-12", "H-13"], 5, 4,
+      R("R-G1-09", "On premise", "A-03", "Acceso remoto no autorizado a los servidores", "Credenciales por defecto y SSH publicado", ["H-12", "H-13"], 5, 4,
         "P=5: SSH expuesto con credenciales conocidas recibe ataques automatizados continuos. I=4: control del servidor. Evidencia H-12 y H-13.", "Mitigar",
         "SSH sólo desde la IP de administración, autenticación por clave, sin contraseña ni root; cambio de todas las credenciales por defecto.", ["A.5.17", "A.8.5", "A.8.20", "A.8.9"], red),
-      R("R-GN-10", "On premise", "A-02", "Movimiento lateral entre servidores de la DMZ", "Sin segmentación ni filtrado entre web y BD", ["H-14"], 3, 4,
+      R("R-G1-10", "On premise", "A-02", "Movimiento lateral entre servidores de la DMZ", "Sin segmentación ni filtrado entre web y BD", ["H-14"], 3, 4,
         "P=3: requiere comprometer primero un servidor. I=4: alcanza la base de datos. Evidencia H-14.", "Mitigar",
         "Segmentar web y BD en subredes distintas con reglas de mínimo privilegio entre ellas.", ["A.8.22", "A.8.20"], red),
-      R("R-GN-11", "On premise", "A-05", "Acciones forzadas o secuestro de sesión del carrito", "Sin token CSRF y cookies de sesión sin endurecer", ["H-08", "H-09"], 3, 3,
+      R("R-G1-11", "On premise", "A-05", "Acciones forzadas o secuestro de sesión del carrito", "Sin token CSRF y cookies de sesión sin endurecer", ["H-08", "H-09"], 3, 3,
         "P=3: técnicas conocidas, requieren interacción del usuario. I=3: afecta pedidos y sesión, sin acceso a la BD. Evidencia H-08 y H-09.", "Mitigar",
         "Token CSRF, cookies Secure/HttpOnly/SameSite, transacción y verificación de stock en el checkout.", ["A.8.26", "A.8.28"], "Equipo de desarrollo"),
-      R("R-GN-12", "On premise", "A-05", "Reconocimiento del entorno por mensajes de error", "Errores técnicos con IP y detalle del motor", ["H-10"], 3, 2,
+      R("R-G1-12", "On premise", "A-05", "Reconocimiento del entorno por mensajes de error", "Errores técnicos con IP y detalle del motor", ["H-10"], 3, 2,
         "P=3: se provoca con peticiones simples. I=2: entrega información útil pero no datos. Evidencia H-10.", "Mitigar",
         "Mensajes genéricos al usuario, errores detallados sólo en el registro del servidor (display_errors=Off).", ["A.8.9", "A.8.28"], web),
-      R("R-GN-13", "On premise", "A-01", "Incidentes no detectados y sin evidencia forense", "Sin registro ni monitoreo centralizado", ["H-16"], 3, 4,
+      R("R-G1-13", "On premise", "A-01", "Incidentes no detectados y sin evidencia forense", "Sin registro ni monitoreo centralizado", ["H-16"], 3, 4,
         "P=3: no hay evidencia de monitoreo (a confirmar). I=4: sin trazabilidad no se acota un incidente. Evidencia H-16.", "Mitigar",
         "Registro de actividad en AWS (CloudTrail) y de los servicios; retención y revisión periódica.", ["A.8.15", "A.8.16", "A.5.28"], red),
-      R("R-GN-14", "On premise", "A-11", "Pérdida o cifrado de datos sin posibilidad de recuperación", "Sin respaldos verificados documentados (BD y archivos)", ["H-15", "H-16"], 3, 4,
+      R("R-G1-14", "On premise", "A-11", "Pérdida o cifrado de datos sin posibilidad de recuperación", "Sin respaldos verificados documentados (BD y archivos)", ["H-15", "H-16"], 3, 4,
         "P=3: no hay evidencia de respaldos ni de pruebas de restauración. I=4: pérdida de pedidos y archivos. Evidencia H-15 y H-16.", "Mitigar",
         "Respaldo periódico de la BD y de los archivos con prueba de restauración (snapshots EBS y dump de la BD).", ["A.8.13", "A.5.30"], "Administrador de servidores"),
-      R("R-GN-15", "Migración", "MIG", "Cobros fuera de la capa gratuita de AWS", "Recursos mal dimensionados o olvidados encendidos", [], 3, 3,
+      R("R-G1-15", "Migración", "MIG", "Cobros fuera de la capa gratuita de AWS", "Recursos mal dimensionados o olvidados encendidos", [], 3, 3,
         "P=3: es un error frecuente en cuentas nuevas. I=3: costo económico sin pérdida de datos. Fuente: límites de la capa gratuita de AWS.", "Mitigar",
         "AWS Budgets con alerta, instancias de la capa gratuita, etiquetado y revisión semanal de la facturación.", ["A.8.6", "A.5.23"], "Líder de migración"),
-      R("R-GN-16", "Migración", "MIG", "Toma de control de la cuenta AWS", "Cuenta root sin MFA y uso de credenciales de largo plazo", [], 3, 5,
+      R("R-G1-16", "Migración", "MIG", "Toma de control de la cuenta AWS", "Cuenta root sin MFA y uso de credenciales de largo plazo", [], 3, 5,
         "P=3: cuenta nueva sin MFA, sin intentos documentados. I=5: la cuenta root controla todos los recursos y datos. Fuente: buenas prácticas de seguridad de AWS IAM.", "Mitigar",
         "MFA en root, usuario IAM de administración con MFA, no usar root, claves de acceso no necesarias.", ["A.5.16", "A.8.5", "A.8.2"], "Líder de migración"),
-      R("R-GN-17", "Migración", "MIG", "Exposición de datos o credenciales durante el traspaso", "Transferencia del script SQL y del código por canales sin proteger", [], 3, 4,
+      R("R-G1-17", "Migración", "MIG", "Exposición de datos o credenciales durante el traspaso", "Transferencia del script SQL y del código por canales sin proteger", [], 3, 4,
         "P=3: el traspaso pasa por estaciones y enlaces no controlados. I=4: incluye datos personales y claves. Fuente: contenido de darsr_tienda.sql.", "Mitigar",
         "Transferir por SSH/SCP con clave, usar datos de prueba, borrar copias temporales y no incluir claves en el código.", ["A.5.14", "A.8.24", "A.8.10"], "Líder de migración"),
-      R("R-GN-18", "Migración", "MIG", "Exposición accidental de servicios por Security Groups mal configurados", "Reglas abiertas a 0.0.0.0/0", [], 4, 4,
+      R("R-G1-18", "Migración", "MIG", "Exposición accidental de servicios por Security Groups mal configurados", "Reglas abiertas a 0.0.0.0/0", [], 4, 4,
         "P=4: error común al crear grupos de seguridad por consola. I=4: expone SSH o MariaDB a Internet. Fuente: lista de falencias H-07 y H-13 que se repetirían en la nube.", "Mitigar",
         "Security Groups por mínimo privilegio, revisión de reglas antes de abrir y escaneo de puertos de verificación.", ["A.8.20", "A.8.9", "A.8.32"], "Líder de migración"),
-      R("R-GN-19", "Migración", "MIG", "Pérdida de datos o indisponibilidad al migrar sin plan de retorno", "Cambio sin respaldo previo ni rollback", [], 3, 4,
+      R("R-G1-19", "Migración", "MIG", "Pérdida de datos o indisponibilidad al migrar sin plan de retorno", "Cambio sin respaldo previo ni rollback", [], 3, 4,
         "P=3: la restauración del SQL puede fallar o quedar incompleta. I=4: pérdida de pedidos y servicio caído. Fuente: contenido de darsr_tienda.sql (4 pedidos y 6 clientes).", "Mitigar",
         "Respaldo previo de la BD, migración por etapas con verificación y plan de retorno al entorno on premise.", ["A.8.13", "A.5.30", "A.8.32"], "Líder de migración"),
-      R("R-GN-20", "Migración", "MIG", "Falta de trazabilidad de las acciones en la cuenta AWS", "CloudTrail sin configurar", [], 3, 3,
+      R("R-G1-20", "Migración", "MIG", "Falta de trazabilidad de las acciones en la cuenta AWS", "CloudTrail sin configurar", [], 3, 3,
         "P=3: no viene activo para eventos de datos ni con retención propia. I=3: dificulta investigar cambios de configuración. Fuente: configuración por defecto de AWS CloudTrail.", "Mitigar",
         "CloudTrail multi-región con registro en bucket S3 protegido y validación de integridad.", ["A.8.15", "A.8.16"], "Líder de migración")
     ],
     migracion: {
       etapas: [
         { id: "E-01", nombre: "Asegurar la cuenta AWS", responsable: "Líder de migración", estado: "Pendiente", avance: 0, fecha: "", descripcion: "MFA en la cuenta root, usuario IAM de administración con MFA y alerta de presupuesto (AWS Budgets) para evitar cobros fuera de la capa gratuita." },
-        { id: "E-02", nombre: "Red: VPC y subredes", responsable: "Líder de migración", estado: "Pendiente", avance: 0, fecha: "", descripcion: "VPC 10.N.0.0/16, subred pública 10.N.1.0/24 (web), subred privada 10.N.2.0/24 (BD), Internet Gateway y tablas de enrutamiento." },
+        { id: "E-02", nombre: "Red: VPC y subredes", responsable: "Líder de migración", estado: "Pendiente", avance: 0, fecha: "", descripcion: "VPC 10.1.0.0/16, subred pública 10.1.1.0/24 (web), subred privada 10.1.2.0/24 (BD), Internet Gateway y tablas de enrutamiento." },
         { id: "E-03", nombre: "Security Groups", responsable: "Líder de migración", estado: "Pendiente", avance: 0, fecha: "", descripcion: "sg-web: 80/443 desde Internet y 22 solo desde la IP de administración. sg-db: 3306 solo desde sg-web. BD sin IP pública." },
         { id: "E-04", nombre: "Instancias EC2", responsable: "Equipo", estado: "Pendiente", avance: 0, fecha: "", descripcion: "Servidor web y servidor de BD en la capa gratuita, con volúmenes EBS cifrados." },
-        { id: "E-05", nombre: "Base de datos darsr_gN", responsable: "Administrador de BD", estado: "Pendiente", avance: 0, fecha: "", descripcion: "Restaurar darsr_tienda.sql como darsr_gN, sin el usuario ALL; crear usuario de aplicación con privilegios mínimos sobre darsr_gN." },
+        { id: "E-05", nombre: "Base de datos darsr_g1", responsable: "Administrador de BD", estado: "Pendiente", avance: 0, fecha: "", descripcion: "Restaurar darsr_tienda.sql como darsr_g1, sin el usuario ALL; crear usuario de aplicación con privilegios mínimos sobre darsr_g1." },
         { id: "E-06", nombre: "Despliegue de la tienda", responsable: "Administrador de la tienda", estado: "Pendiente", avance: 0, fecha: "", descripcion: "Desplegar desde el repositorio, credenciales fuera del código, eliminar backup/, proteger admin.php, corregir inyección SQL y habilitar HTTPS." },
         { id: "E-07", nombre: "Registro y monitoreo", responsable: "Equipo", estado: "Pendiente", avance: 0, fecha: "", descripcion: "CloudTrail activo y verificación de eventos; revisión de reglas de red." },
         { id: "E-08", nombre: "Verificación y cierre", responsable: "Equipo", estado: "Pendiente", avance: 0, fecha: "", descripcion: "Pruebas extremo a extremo, escaneo de puertos, pruebas de aplicación y recálculo del riesgo residual contra el criterio de aceptación." }
       ],
-      arq: { region: "us-east-1", vpc: "10.N.0.0/16", subredPublica: "10.N.1.0/24", subredPrivada: "10.N.2.0/24", descripcion: "VPC con dos subredes: la pública aloja el servidor web (Apache + PHP) con Internet Gateway y la privada aloja la base de datos sin IP pública. El tráfico a la BD sólo se permite desde el Security Group del servidor web." },
+      arq: { region: "us-east-1", vpc: "10.1.0.0/16", subredPublica: "10.1.1.0/24", subredPrivada: "10.1.2.0/24", descripcion: "VPC con dos subredes: la pública aloja el servidor web (Apache + PHP) con Internet Gateway y la privada aloja la base de datos sin IP pública. El tráfico a la BD sólo se permite desde el Security Group del servidor web." },
       componentes: [
-        { id: "C-01", componente: "VPC 10.N.0.0/16", detalle: "Red virtual aislada del grupo", ubicacion: "AWS · cuenta" },
-        { id: "C-02", componente: "Subred pública 10.N.1.0/24", detalle: "Servidor web, ruta 0.0.0.0/0 al Internet Gateway", ubicacion: "AWS · subred pública" },
-        { id: "C-03", componente: "Subred privada 10.N.2.0/24", detalle: "Servidor de BD, sin ruta directa a Internet", ubicacion: "AWS · subred privada" },
+        { id: "C-01", componente: "VPC 10.1.0.0/16", detalle: "Red virtual aislada del grupo", ubicacion: "AWS · cuenta" },
+        { id: "C-02", componente: "Subred pública 10.1.1.0/24", detalle: "Servidor web, ruta 0.0.0.0/0 al Internet Gateway", ubicacion: "AWS · subred pública" },
+        { id: "C-03", componente: "Subred privada 10.1.2.0/24", detalle: "Servidor de BD, sin ruta directa a Internet", ubicacion: "AWS · subred privada" },
         { id: "C-04", componente: "EC2 servidor web", detalle: "Ubuntu 24.04, Apache + PHP, volumen EBS cifrado", ubicacion: "AWS · subred pública" },
-        { id: "C-05", componente: "EC2 servidor de BD", detalle: "Ubuntu 24.04, MariaDB, base darsr_gN, volumen EBS cifrado", ubicacion: "AWS · subred privada" },
+        { id: "C-05", componente: "EC2 servidor de BD", detalle: "Ubuntu 24.04, MariaDB, base darsr_g1, volumen EBS cifrado", ubicacion: "AWS · subred privada" },
         { id: "C-06", componente: "Security Groups sg-web y sg-db", detalle: "Filtrado de mínimo privilegio entre capas", ubicacion: "AWS · cuenta" },
         { id: "C-07", componente: "CloudTrail y AWS Budgets", detalle: "Registro de actividad y alerta de costos", ubicacion: "AWS · cuenta" }
       ],
@@ -167,16 +183,26 @@ P.semilla = function () {
       evidencias: []
     },
     verificacion: { pruebas: [
-      { id: "V-01", riesgo: "R-GN-01", prueba: "Inyección SQL en el buscador (comilla simple y payload con sqlmap)", herramienta: "sqlmap / navegador", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-02", riesgo: "R-GN-02", prueba: "Conexión a MariaDB desde fuera del Security Group web y verificación de GRANT del usuario", herramienta: "mysql / SHOW GRANTS", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-03", riesgo: "R-GN-03", prueba: "Acceso a /admin.php sin sesión", herramienta: "curl / navegador", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-04", riesgo: "R-GN-04", prueba: "Petición a /backup/config.php.bak (debe responder 404 o 403)", herramienta: "curl -I", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-05", riesgo: "R-GN-06", prueba: "Acceso por HTTPS, redirección desde HTTP y cabecera HSTS", herramienta: "curl -I / SSL Labs", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-06", riesgo: "R-GN-07", prueba: "Escaneo de puertos al servidor de BD desde Internet (3306 y 22 deben estar cerrados)", herramienta: "nmap", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-07", riesgo: "R-GN-09", prueba: "Escaneo del servidor web: sólo 80/443 abiertos; SSH desde la IP de administración", herramienta: "nmap", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-08", riesgo: "R-GN-16", prueba: "Verificar MFA en root, usuario IAM de administración y alerta de AWS Budgets", herramienta: "Consola AWS (IAM Credential Report)", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-09", riesgo: "R-GN-20", prueba: "Verificar eventos recientes en CloudTrail", herramienta: "Consola AWS / aws cloudtrail lookup-events", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
-      { id: "V-10", riesgo: "R-GN-08", prueba: "Validar volúmenes EBS cifrados y operatividad extremo a extremo (catálogo, carrito, pedido)", herramienta: "Consola AWS / navegador", resultado: "Pendiente", evidencia: "", pr: "", ir: "" }
+      { id: "V-01", riesgo: "R-G1-01", prueba: "Inyección SQL en el buscador (comilla simple y payload con sqlmap)", herramienta: "sqlmap / navegador", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-02", riesgo: "R-G1-02", prueba: "Conexión a MariaDB desde fuera del Security Group web y verificación de GRANT del usuario", herramienta: "mysql / SHOW GRANTS", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-03", riesgo: "R-G1-03", prueba: "Acceso a /admin.php sin sesión", herramienta: "curl / navegador", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-04", riesgo: "R-G1-04", prueba: "Petición a /backup/config.php.bak (debe responder 404 o 403)", herramienta: "curl -I", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-05", riesgo: "R-G1-06", prueba: "Acceso por HTTPS, redirección desde HTTP y cabecera HSTS", herramienta: "curl -I / SSL Labs", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-06", riesgo: "R-G1-07", prueba: "Escaneo de puertos al servidor de BD desde Internet (3306 y 22 deben estar cerrados)", herramienta: "nmap", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-07", riesgo: "R-G1-09", prueba: "Escaneo del servidor web: sólo 80/443 abiertos; SSH desde la IP de administración", herramienta: "nmap", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-08", riesgo: "R-G1-16", prueba: "Verificar MFA en root, usuario IAM de administración y alerta de AWS Budgets", herramienta: "Consola AWS (IAM Credential Report)", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-09", riesgo: "R-G1-20", prueba: "Verificar eventos recientes en CloudTrail", herramienta: "Consola AWS / aws cloudtrail lookup-events", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-10", riesgo: "R-G1-08", prueba: "Validar volúmenes EBS cifrados y operatividad extremo a extremo (catálogo, carrito, pedido)", herramienta: "Consola AWS / navegador", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-11", riesgo: "R-G1-05", prueba: "Buscar credenciales en el código publicado: config.php sin clave en texto plano y repositorio sin secretos", herramienta: "grep -rn / git log -p / revisión de config.php", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-12", riesgo: "R-G1-10", prueba: "Desde el servidor web, intentar llegar a la BD por puertos distintos de 3306 y desde otra subred; sólo debe responder 3306 desde sg-web", herramienta: "nmap / nc", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-13", riesgo: "R-G1-11", prueba: "Revisar cabeceras Set-Cookie (Secure, HttpOnly, SameSite), token CSRF en formularios y pedido con transacción", herramienta: "curl -I / navegador (DevTools)", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-14", riesgo: "R-G1-12", prueba: "Provocar un error (BD detenida o consulta inválida) y comprobar que el usuario sólo ve un mensaje genérico", herramienta: "navegador / curl", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-15", riesgo: "R-G1-13", prueba: "Verificar que Apache, auth.log y CloudTrail registran los accesos de la prueba y que hay retención", herramienta: "Consola AWS / tail de logs", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-16", riesgo: "R-G1-14", prueba: "Crear un snapshot EBS y un dump de la BD, y restaurarlos en una instancia de prueba", herramienta: "Consola AWS / mysqldump", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-17", riesgo: "R-G1-15", prueba: "Verificar la alerta de AWS Budgets y que el uso está dentro de la capa gratuita", herramienta: "Consola AWS (Billing / Free Tier)", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-18", riesgo: "R-G1-17", prueba: "Confirmar que el traspaso se hizo por SSH/SCP con clave, sin claves en el código y sin copias temporales", herramienta: "historial de comandos / revisión de archivos", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-19", riesgo: "R-G1-18", prueba: "Revisar las reglas de sg-web y sg-db: sin 0.0.0.0/0 en 22 ni 3306, y escaneo externo coherente", herramienta: "Consola AWS / nmap", resultado: "Pendiente", evidencia: "", pr: "", ir: "" },
+      { id: "V-20", riesgo: "R-G1-19", prueba: "Restaurar el respaldo previo y comprobar que el recuento de datos coincide (6 clientes, 4 pedidos) tras la migración", herramienta: "mysql (SELECT COUNT)", resultado: "Pendiente", evidencia: "", pr: "", ir: "" }
     ] },
     politica: {
       general: {
@@ -189,8 +215,8 @@ P.semilla = function () {
         revision: "Revisión al menos una vez al año, tras un incidente grave o ante cambios relevantes en la infraestructura o la normativa. El registro de versiones queda en el repositorio del proyecto."
       },
       especificas: [
-        { id: "P-01", ambito: "On premise", titulo: "Política de seguridad de la infraestructura on premise", texto: "1. Los equipos de red y servidores usan credenciales únicas, robustas y rotadas; se prohíben las credenciales por defecto.\n2. El acceso administrativo (SSH) se permite sólo desde la red de administración y con clave.\n3. La red se segmenta: el servidor de BD no se publica y el tráfico entre zonas se filtra por reglas explícitas.\n4. Toda aplicación web debe usar consultas preparadas, autenticar sus paneles administrativos y no publicar respaldos ni archivos de configuración.\n5. Se mantiene registro y respaldo verificado de servidores y archivos compartidos.", riesgos: ["R-GN-01", "R-GN-02", "R-GN-03", "R-GN-04", "R-GN-05", "R-GN-06", "R-GN-07", "R-GN-08", "R-GN-09", "R-GN-10", "R-GN-11", "R-GN-12", "R-GN-13", "R-GN-14"] },
-        { id: "P-02", ambito: "On cloud", titulo: "Política de seguridad en la nube (AWS)", texto: "1. La cuenta root tiene MFA y no se usa en la operación diaria; la administración se hace con usuarios IAM nominales con MFA.\n2. Se define un presupuesto con alerta (AWS Budgets) y sólo se usan recursos de la capa gratuita autorizados.\n3. Los Security Groups aplican mínimo privilegio; ninguna base de datos tiene IP pública.\n4. Los volúmenes EBS y los datos personales se cifran en reposo; el tráfico público usa HTTPS.\n5. CloudTrail permanece activo y sus registros se conservan y revisan.\n6. Toda migración o cambio se ejecuta por etapas, con respaldo previo, evidencias y plan de retorno.", riesgos: ["R-GN-15", "R-GN-16", "R-GN-17", "R-GN-18", "R-GN-19", "R-GN-20", "R-GN-06", "R-GN-07", "R-GN-08"] }
+        { id: "P-01", ambito: "On premise", titulo: "Política de seguridad de la infraestructura on premise", texto: "1. Los equipos de red y servidores usan credenciales únicas, robustas y rotadas; se prohíben las credenciales por defecto.\n2. El acceso administrativo (SSH) se permite sólo desde la red de administración y con clave.\n3. La red se segmenta: el servidor de BD no se publica y el tráfico entre zonas se filtra por reglas explícitas.\n4. Toda aplicación web debe usar consultas preparadas, autenticar sus paneles administrativos y no publicar respaldos ni archivos de configuración.\n5. Se mantiene registro y respaldo verificado de servidores y archivos compartidos.", riesgos: ["R-G1-01", "R-G1-02", "R-G1-03", "R-G1-04", "R-G1-05", "R-G1-06", "R-G1-07", "R-G1-08", "R-G1-09", "R-G1-10", "R-G1-11", "R-G1-12", "R-G1-13", "R-G1-14"] },
+        { id: "P-02", ambito: "On cloud", titulo: "Política de seguridad en la nube (AWS)", texto: "1. La cuenta root tiene MFA y no se usa en la operación diaria; la administración se hace con usuarios IAM nominales con MFA.\n2. Se define un presupuesto con alerta (AWS Budgets) y sólo se usan recursos de la capa gratuita autorizados.\n3. Los Security Groups aplican mínimo privilegio; ninguna base de datos tiene IP pública.\n4. Los volúmenes EBS y los datos personales se cifran en reposo; el tráfico público usa HTTPS.\n5. CloudTrail permanece activo y sus registros se conservan y revisan.\n6. Toda migración o cambio se ejecuta por etapas, con respaldo previo, evidencias y plan de retorno.", riesgos: ["R-G1-15", "R-G1-16", "R-G1-17", "R-G1-18", "R-G1-19", "R-G1-20", "R-G1-06", "R-G1-07", "R-G1-08"] }
       ]
     }
   };
@@ -198,58 +224,149 @@ P.semilla = function () {
 
 /* ===== Persistencia ===== */
 var cache = null;
+function esObjeto(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+function puntajeValido(v) {
+  if (typeof v === "string") return /^[1-5]$/.test(v);
+  return typeof v === "number" && isFinite(v) && Math.floor(v) === v && v >= 1 && v <= 5;
+}
 function normalizar(o) {
   var s = P.semilla();
-  ["meta", "alcance", "migracion", "verificacion", "politica"].forEach(function (k) { o[k] = Object.assign({}, s[k], o[k] || {}); });
+  if (!esObjeto(o)) o = s;
+  ["meta", "alcance", "migracion", "verificacion", "politica"].forEach(function (k) { o[k] = Object.assign({}, s[k], esObjeto(o[k]) ? o[k] : {}); });
   ["activos", "hallazgos", "riesgos"].forEach(function (k) { if (!Array.isArray(o[k])) o[k] = s[k]; });
-  o.migracion.etapas = o.migracion.etapas || []; o.migracion.componentes = o.migracion.componentes || [];
-  o.migracion.responsabilidad = o.migracion.responsabilidad || []; o.migracion.evidencias = o.migracion.evidencias || [];
-  o.migracion.arq = Object.assign({}, s.migracion.arq, o.migracion.arq || {});
-  o.verificacion.pruebas = o.verificacion.pruebas || [];
-  o.politica.general = Object.assign({}, s.politica.general, o.politica.general || {}); o.politica.especificas = o.politica.especificas || [];
+  ["etapas", "componentes", "responsabilidad", "evidencias"].forEach(function (k) { if (!Array.isArray(o.migracion[k])) o.migracion[k] = s.migracion[k]; });
+  o.migracion.arq = Object.assign({}, s.migracion.arq, esObjeto(o.migracion.arq) ? o.migracion.arq : {});
+  if (!Array.isArray(o.verificacion.pruebas)) o.verificacion.pruebas = s.verificacion.pruebas;
+  o.politica.general = Object.assign({}, s.politica.general, esObjeto(o.politica.general) ? o.politica.general : {});
+  if (!Array.isArray(o.politica.especificas)) o.politica.especificas = s.politica.especificas;
+  var aplica = s.activos.filter(P.enDiagrama).every(function (a) { return o.activos.some(function (x) { return x.id === a.id && x.nombre === a.nombre; }); });
+  if (!Array.isArray(o.zonas)) o.zonas = aplica ? s.zonas : [];
+  if (!Array.isArray(o.enlaces)) o.enlaces = aplica ? s.enlaces : [];
+  if (!esObjeto(o.posiciones)) o.posiciones = {};
+  delete o.posiciones.onprem;
+  if (!esObjeto(o.posiciones.topo)) o.posiciones.topo = aplica ? s.posiciones.topo : {};
+  o.activos.forEach(function (a) { if (a.diagrama === undefined) { var b = s.activos.filter(function (x) { return x.id === a.id && x.nombre === a.nombre; })[0]; if (b) a.diagrama = b.diagrama; } });
   if (!Array.isArray(o.meta.integrantes)) o.meta.integrantes = String(o.meta.integrantes || "").split(/\s*,\s*/).filter(Boolean);
   return o;
 }
 P.d = function () {
   if (cache) return cache;
   var v = null;
-  try { var s = localStorage.getItem(KEY); if (s) v = JSON.parse(s); } catch (e) { v = null; }
-  if (!v || v.app !== "DARSR") v = P.semilla();
+  try { var s = localStorage.getItem(KEY); if (s) v = JSON.parse(s); }
+  catch (e) {
+    if (root.console && root.console.warn) root.console.warn("No se pudo leer el proyecto de localStorage; se usará la semilla.", e);
+    v = null;
+  }
+  if (!esObjeto(v) || v.app !== "DARSR") v = P.semilla();
   cache = normalizar(v); return cache;
 };
-P.guardar = function () { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {} };
+P.guardar = function () {
+  try { localStorage.setItem(KEY, JSON.stringify(cache)); return true; }
+  catch (e) {
+    if (root.console && root.console.warn) root.console.warn("No se pudo guardar el proyecto en localStorage.", e);
+    return false;
+  }
+};
 P.exportar = function () { return JSON.parse(JSON.stringify(P.d())); };
 P.importar = function (o) {
-  if (!o || o.app !== "DARSR" || typeof o !== "object") throw new Error("El archivo no es un proyecto DARSR.");
+  if (!esObjeto(o) || o.app !== "DARSR") throw new Error("El archivo no es un proyecto DARSR.");
   ["activos", "hallazgos", "riesgos"].forEach(function (k) { if (!Array.isArray(o[k])) throw new Error("Formato inválido en «" + k + "»."); });
-  o.riesgos.forEach(function (r) { if (!(r.p >= 1 && r.p <= 5 && r.i >= 1 && r.i <= 5)) throw new Error("Riesgo " + r.id + " con probabilidad o impacto fuera de 1–5."); });
-  cache = normalizar(o); P.guardar();
+  if (!esObjeto(o.verificacion) || !Array.isArray(o.verificacion.pruebas)) throw new Error("Formato inválido en «pruebas».");
+  var listas = [
+    ["activos", o.activos], ["hallazgos", o.hallazgos], ["riesgos", o.riesgos], ["pruebas", o.verificacion.pruebas]
+  ], ids = Object.create(null), activos = Object.create(null), hallazgos = Object.create(null), riesgos = Object.create(null);
+  if (esObjeto(o.migracion)) ["etapas", "componentes", "responsabilidad", "evidencias"].forEach(function (k) {
+    if (o.migracion[k] !== undefined && !Array.isArray(o.migracion[k])) throw new Error("Formato inválido en «" + k + "».");
+    if (Array.isArray(o.migracion[k])) listas.push([k, o.migracion[k]]);
+  });
+  if (esObjeto(o.politica) && o.politica.especificas !== undefined) {
+    if (!Array.isArray(o.politica.especificas)) throw new Error("Formato inválido en «especificas».");
+    listas.push(["especificas", o.politica.especificas]);
+  }
+  listas.forEach(function (x) {
+    x[1].forEach(function (r) {
+      if (!esObjeto(r) || typeof r.id !== "string" || !r.id.trim()) throw new Error("Registro sin ID válido en «" + x[0] + "».");
+      if (ids[r.id]) throw new Error("ID duplicado: " + r.id + ".");
+      ids[r.id] = true;
+    });
+  });
+  o.activos.forEach(function (a) { activos[a.id] = true; });
+  if (o.zonas !== undefined) {
+    if (!Array.isArray(o.zonas)) throw new Error("Formato inválido en «zonas».");
+    o.zonas.forEach(function (z) { if (!esObjeto(z) || typeof z.nombre !== "string" || !z.nombre.trim()) throw new Error("Zona sin nombre válido."); });
+  }
+  if (o.enlaces !== undefined) {
+    if (!Array.isArray(o.enlaces)) throw new Error("Formato inválido en «enlaces».");
+    var idsEnl = Object.create(null);
+    o.enlaces.forEach(function (e) {
+      if (!esObjeto(e) || typeof e.id !== "string" || !e.id.trim()) throw new Error("Enlace sin ID válido.");
+      if (idsEnl[e.id]) throw new Error("ID de enlace duplicado: " + e.id + ".");
+      idsEnl[e.id] = true;
+      if (!activos[e.de] || !activos[e.a]) throw new Error("Enlace " + e.id + " referencia un activo inexistente.");
+    });
+  }
+  o.hallazgos.forEach(function (h) {
+    if (!activos[h.activo]) throw new Error("Hallazgo " + h.id + " referencia un activo inexistente.");
+    hallazgos[h.id] = true;
+  });
+  o.riesgos.forEach(function (r) {
+    if (!puntajeValido(r.p) || !puntajeValido(r.i)) throw new Error("Riesgo " + r.id + " con probabilidad o impacto fuera de 1–5.");
+    if (r.activo !== "MIG" && !activos[r.activo]) throw new Error("Riesgo " + r.id + " referencia un activo inexistente.");
+    if (!Array.isArray(r.hallazgos) || r.hallazgos.some(function (id) { return !hallazgos[id]; })) throw new Error("Riesgo " + r.id + " referencia un hallazgo inexistente.");
+    riesgos[r.id] = true;
+  });
+  o.verificacion.pruebas.forEach(function (t) {
+    if (!riesgos[t.riesgo]) throw new Error("Prueba " + t.id + " referencia un riesgo inexistente.");
+    if (P.RESULT.indexOf(t.resultado) < 0) throw new Error("Prueba " + t.id + " tiene un resultado inválido.");
+    var sinP = t.pr === "" || t.pr == null, sinI = t.ir === "" || t.ir == null;
+    if (sinP !== sinI || (!sinP && (!puntajeValido(t.pr) || !puntajeValido(t.ir))) || (t.resultado === "Aprobada" && sinP)) {
+      throw new Error("Prueba " + t.id + " debe tener probabilidad e impacto residual entre 1 y 5.");
+    }
+  });
+  if (esObjeto(o.politica) && Array.isArray(o.politica.especificas)) o.politica.especificas.forEach(function (p) {
+    if (!Array.isArray(p.riesgos) || p.riesgos.some(function (id) { return !riesgos[id]; })) throw new Error("Política " + p.id + " referencia un riesgo inexistente.");
+  });
+  var anterior = cache || P.d();
+  cache = normalizar(o);
+  if (!P.guardar()) {
+    cache = anterior;
+    throw new Error("No se pudo guardar el proyecto importado; comprueba el espacio disponible del navegador.");
+  }
 };
 P.restablecer = function () { cache = normalizar(P.semilla()); P.guardar(); };
 
-/* Cambia el número de grupo en todo el proyecto (R-GN-XX, 10.N.0.0/16, darsr_gN, darsr-grupoN) */
+/* Cambia el número de grupo en todo el proyecto (R-G1-XX, 10.1.0.0/16, darsr_g1, darsr-grupo1) */
 P.setGrupo = function (n) {
   n = String(n).trim();
   if (!/^\d{1,3}$/.test(n) || +n < 1 || +n > 255) throw new Error("El número de grupo debe estar entre 1 y 255.");
   var d = P.d(), old = d.meta.grupo ? String(d.meta.grupo) : "N";
   if (old === n) return;
-  var s = JSON.stringify(d);
-  s = s.split("R-G" + old + "-").join("R-G" + n + "-")
-       .split("darsr_g" + old).join("darsr_g" + n)
-       .split("darsr-grupo" + old).join("darsr-grupo" + n)
-       .split("proyecto-grupo" + old).join("proyecto-grupo" + n)
-       .replace(new RegExp("(?<![\\d.])10\\." + old + "\\.", "g"), "10." + n + ".");
-  cache = normalizar(JSON.parse(s)); cache.meta.grupo = n; P.guardar();
+  var oldEsc = old.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function cambiar(v) {
+    if (typeof v === "string") {
+      return v.replace(new RegExp("(^|[^A-Za-z0-9_])R-G" + oldEsc + "-(0[1-9]|[1-9]\\d*)(?![A-Za-z0-9_])", "g"), "$1R-G" + n + "-$2")
+        .replace(new RegExp("(^|[^A-Za-z0-9_])darsr_g" + oldEsc + "(?=$|[^A-Za-z0-9_])", "g"), "$1darsr_g" + n)
+        .replace(new RegExp("(^|[^A-Za-z0-9_])darsr-grupo" + oldEsc + "(?=$|[^A-Za-z0-9_])", "g"), "$1darsr-grupo" + n)
+        .replace(new RegExp("(^|[^A-Za-z0-9_])proyecto-grupo" + oldEsc + "(?=$|[^A-Za-z0-9_])", "g"), "$1proyecto-grupo" + n)
+        .replace(new RegExp("(^|[^0-9.])10\\." + oldEsc + "\\.(?=\\d)", "g"), function (match, prefix) { return prefix + "10." + n + "."; });
+    }
+    if (Array.isArray(v)) { v.forEach(function (x, i) { v[i] = cambiar(x); }); return v; }
+    if (esObjeto(v)) { Object.keys(v).forEach(function (k) { v[k] = cambiar(v[k]); }); }
+    return v;
+  }
+  cache = normalizar(cambiar(P.exportar())); cache.meta.grupo = n; P.guardar();
 };
 P.g = function () { return P.d().meta.grupo || "N"; };
 
 /* ===== Cálculos ===== */
-P.inh = function (r) { return RA.calc(r.p, r.i); };
-P.pruebasDe = function (id) { return P.d().verificacion.pruebas.filter(function (t) { return t.riesgo === id; }); };
+P.inh = function (r) { r = esObjeto(r) ? r : {}; return RA.calc(puntajeValido(r.p) ? +r.p : 1, puntajeValido(r.i) ? +r.i : 1); };
+P.pruebasDe = function (id) { return P.d().verificacion.pruebas.filter(function (t) { return esObjeto(t) && t.riesgo === id; }); };
 P.resid = function (r) {
-  var ok = P.pruebasDe(r.id).filter(function (t) { return t.resultado === "Aprobada" && t.pr >= 1 && t.ir >= 1; });
-  if (!ok.length) { var c0 = RA.calc(r.p, r.i); return { p: r.p, i: r.i, r: c0.r, n: c0.n, verificado: false }; }
-  var t = ok[ok.length - 1], c = RA.calc(+t.pr, +t.ir); return { p: +t.pr, i: +t.ir, r: c.r, n: c.n, verificado: true };
+  r = esObjeto(r) ? r : {};
+  var base = P.inh(r), bp = puntajeValido(r.p) ? +r.p : 1, bi = puntajeValido(r.i) ? +r.i : 1;
+  var ok = P.pruebasDe(r.id).filter(function (t) { return t.resultado === "Aprobada" && puntajeValido(t.pr) && puntajeValido(t.ir); });
+  if (!ok.length) return { p: bp, i: bi, r: base.r, n: base.n, verificado: false };
+  var t = ok[ok.length - 1], p = +t.pr, i = +t.ir, c = RA.calc(p, i); return { p: p, i: i, r: c.r, n: c.n, verificado: true };
 };
 P.umbral = function () { var u = +P.d().alcance.umbral; return u >= 1 && u <= 25 ? u : 9; };
 P.estadoRiesgo = function (r) {
@@ -267,15 +384,21 @@ P.niveles = function (modo) {
 };
 P.avance = function () {
   var e = P.d().migracion.etapas; if (!e.length) return 0;
-  return Math.round(e.reduce(function (a, x) { return a + (x.estado === "Completada" ? 100 : Math.max(0, Math.min(100, +x.avance || 0))); }, 0) / e.length);
+  return Math.round(e.reduce(function (a, x) {
+    if (!esObjeto(x)) return a;
+    var avance = Number(x.avance);
+    if (!isFinite(avance)) avance = 0;
+    return a + (x.estado === "Completada" ? 100 : Math.max(0, Math.min(100, avance)));
+  }, 0) / e.length);
 };
 P.stats = function () {
-  var d = P.d(), conCtrl = d.riesgos.filter(function (r) { return r.control; }), impl = d.riesgos.filter(function (r) { return r.estadoControl === "Implementado"; });
-  var sobre = d.riesgos.filter(function (r) { return P.resid(r).r > P.umbral(); });
-  var verif = d.riesgos.filter(function (r) { return P.resid(r).verificado; });
+  var d = P.d(), riesgos = d.riesgos.filter(esObjeto), pruebas = d.verificacion.pruebas.filter(esObjeto);
+  var conCtrl = riesgos.filter(function (r) { return r.control; }), impl = riesgos.filter(function (r) { return r.estadoControl === "Implementado"; });
+  var sobre = riesgos.filter(function (r) { return P.resid(r).r > P.umbral(); });
+  var verif = riesgos.filter(function (r) { return P.resid(r).verificado; });
   return { activos: d.activos.length, riesgos: d.riesgos.length, inh: P.niveles("inh"), res: P.niveles("res"), controles: conCtrl.length, aplicados: impl.length,
     avance: P.avance(), sobre: sobre.length, verificados: verif.length, hallazgos: d.hallazgos.length, pruebas: d.verificacion.pruebas.length,
-    pruebasOk: d.verificacion.pruebas.filter(function (t) { return t.resultado === "Aprobada"; }).length };
+    pruebasOk: pruebas.filter(function (t) { return t.resultado === "Aprobada"; }).length };
 };
 
 /* ===== Interfaz común: cabecera con exportar/importar JSON ===== */
@@ -338,10 +461,153 @@ P.form = function (o) {
 
 /* Bloque de mapa de calor 5×5: modo "inh" (inherente) o "res" (residual verificado) */
 P.mapaCalor = function (mount, modo) {
-  var w = RA.el("div", "heatwrap"), ejeY = RA.el("div", "axisY", "Probabilidad →"), h = RA.el("div", "heat");
+  var w = RA.el("div", "heatwrap"), ejeY = RA.el("div", "axisY", "Probabilidad (P) ↑"), h = RA.el("div", "heat");
   w.appendChild(ejeY); w.appendChild(h); mount.appendChild(w);
   var datos = P.d().riesgos.map(function (r) { var s = modo === "inh" ? { p: r.p, i: r.i } : P.resid(r); return { id: r.id.replace(/^R-/, ""), p: s.p, i: s.i, pr: s.p, ir: s.i }; });
-  RA.heat(h, datos, "inh");
+  RA.heat(h, datos, modo || "inh");
+};
+
+/* ===== Diagramas SVG (topología on premise y arquitectura AWS) ===== */
+function svgBase(vb, etiqueta) {
+  var NS = "http://www.w3.org/2000/svg";
+  function mk(t, at, tx) { var e = document.createElementNS(NS, t); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); if (tx) e.textContent = tx; return e; }
+  var svg = mk("svg", { viewBox: vb, "class": "topo", role: "img", "aria-label": etiqueta });
+  return {
+    svg: svg, mk: mk,
+    caja: function (x, y, w, h, cls, titulo, sub) {
+      var g = mk("g", { "class": "tn " + cls }); g.appendChild(mk("rect", { x: x, y: y, width: w, height: h, rx: 8, "stroke-width": 1.6 }));
+      g.appendChild(mk("text", { x: x + w / 2, y: y + (sub || h > 100 ? 20 : h / 2 + 4), "text-anchor": "middle", "font-size": 12 }, titulo));
+      if (sub) g.appendChild(mk("text", { x: x + w / 2, y: y + 37, "text-anchor": "middle", "font-size": 10.5, "font-weight": 400 }, sub)); svg.appendChild(g);
+    },
+    linea: function (x1, y1, x2, y2, et) {
+      svg.appendChild(mk("line", { x1: x1, y1: y1, x2: x2, y2: y2, "class": "tl", "stroke-width": 2 }));
+      if (et) svg.appendChild(mk("text", { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 4, "text-anchor": "middle", "font-size": 10, "class": "tt" }, et));
+    }
+  };
+}
+P.topoAws = function (mount) {
+  var a = P.d().migracion.arq, b = svgBase("0 0 760 250", "Diagrama de la VPC de AWS con subred pública y privada");
+  b.linea(90, 125, 165, 125); b.linea(285, 125, 330, 95); b.linea(655, 130, 655, 150); b.linea(440, 130, 440, 150);
+  b.caja(10, 100, 80, 50, "t-ext", "Internet", "");
+  b.caja(300, 8, 450, 232, "t-sw", "VPC " + a.vpc + " · " + a.region, "");
+  b.caja(165, 100, 120, 50, "t-rt", "Internet Gateway", "");
+  b.caja(330, 60, 220, 70, "t-host", "Subred pública " + a.subredPublica, "EC2 web · sg-web");
+  b.caja(330, 150, 220, 70, "t-fw", "Subred privada " + a.subredPrivada, "EC2 BD · sg-db · sin IP pública");
+  b.caja(580, 60, 150, 70, "t-host", "Acceso web", "80/443 desde Internet");
+  b.caja(580, 150, 150, 70, "t-fw", "Base de datos", "3306 sólo desde sg-web");
+  mount.textContent = ""; mount.appendChild(b.svg);
+};
+/* Un activo aparece en el diagrama salvo que se marque «No»; por defecto se omiten aplicaciones y datos. */
+P.enDiagrama = function (a) { if (a.diagrama === "No") return false; if (a.diagrama === "Sí") return true; return a.tipo !== "Aplicación" && a.tipo !== "Datos"; };
+function ipCorta(ip) { var t = String(ip || "").split(/ \(|;/)[0].trim(); return t === "—" || t === "-" ? "" : t; }
+function partirTexto(t, max) {
+  var ps = String(t).split(/\s+/).filter(Boolean), ls = [], c = "";
+  ps.forEach(function (w) { if (c && (c + " " + w).length > max) { ls.push(c); c = w; } else c = c ? c + " " + w : w; });
+  if (c) ls.push(c);
+  if (ls.length > 2) ls = [ls[0], ls.slice(1).join(" ")];
+  if (ls[1] && ls[1].length > max + 2) ls[1] = ls[1].slice(0, max) + "…";
+  return ls.length ? ls : [""];
+}
+/* Posiciones iniciales cuando no hay guardadas: una caja por zona, equipos en rejilla. */
+function disponerNodos(nodos) {
+  var grupos = [], porZona = {};
+  nodos.forEach(function (n) { var z = n.zona; if (!porZona[z]) { porZona[z] = []; grupos.push(porZona[z]); } porZona[z].push(n); });
+  var x = 20, y = 20, filaAlto = 0, MAX = 900;
+  grupos.forEach(function (g) {
+    var cols = Math.min(3, g.length), cw = 0, ch = 0;
+    g.forEach(function (n) { cw = Math.max(cw, n.w); ch = Math.max(ch, n.h); }); cw += 16; ch += 14;
+    var bw = cols * cw + 28, bh = Math.ceil(g.length / cols) * ch + 44;
+    if (x > 20 && x + bw > MAX) { x = 20; y += filaAlto + 24; filaAlto = 0; }
+    g.forEach(function (n, k) { n.x = x + 14 + (k % cols) * cw; n.y = y + 34 + Math.floor(k / cols) * ch; });
+    x += bw + 24; filaAlto = Math.max(filaAlto, bh);
+  });
+}
+P.topoOnPrem = function (mount, editable) {
+  var d = P.d(), pos = (d.posiciones && d.posiciones.topo) || {};
+  var nodos = d.activos.filter(P.enDiagrama).map(function (a) {
+    var tl = partirTexto(a.nombre, 20), sub = ipCorta(a.ip), ancho = 0;
+    tl.forEach(function (l) { ancho = Math.max(ancho, l.length * 6.9 + 22); }); if (sub) ancho = Math.max(ancho, sub.length * 6.1 + 22);
+    return { id: a.id, zona: String(a.zona || "Sin zona"), tl: tl, sub: sub, w: Math.max(96, Math.min(200, Math.round(ancho))), h: Math.max(40, 14 + tl.length * 15 + (sub ? 15 : 0)), cls: "t-" + (a.tipo === "Servicio externo" ? "ext" : a.tipo === "Red" ? (/router|gateway|firewall|ngfw/i.test(a.nombre) ? "rt" : "sw") : a.tipo === "Servidor" && /base de datos|bd\b|archivos|backup|siem|logs/i.test(a.nombre) ? "fw" : "host"), x: 0, y: 0 };
+  });
+  mount.textContent = "";
+  if (!nodos.length) { mount.appendChild(RA.el("p", "note", "No hay activos para dibujar. Agrega equipos de red o servidores en el inventario (o marca «Mostrar en el diagrama»).")); return; }
+  var porId = {}; nodos.forEach(function (n) { porId[n.id] = n; });
+  disponerNodos(nodos);
+  nodos.forEach(function (n) { var q = pos[n.id]; if (Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])) { n.x = +q[0]; n.y = +q[1]; } });
+  var maxX = 0, maxY = 0; nodos.forEach(function (n) { maxX = Math.max(maxX, n.x + n.w); maxY = Math.max(maxY, n.y + n.h); });
+  var hayCurva = (d.enlaces || []).some(function (e) { return e.curva === "Sí" && porId[e.de] && porId[e.a]; }), VW = Math.max(760, Math.ceil(maxX + 40)), VH = Math.max(300, Math.ceil(maxY + 50 + (hayCurva ? 70 : 0)));
+  nodos.forEach(function (n) { n.x = Math.max(16, Math.min(VW - n.w, n.x)); n.y = Math.max(50, Math.min(VH - n.h, n.y)); });
+  var b = svgBase("0 0 " + VW + " " + VH, "Topología on premise: " + nodos.length + " equipos agrupados por zona"), m = b.mk;
+
+  /* zonas: un recuadro por zona, ajustado a sus equipos */
+  var zonas = [], zPorNombre = {};
+  nodos.forEach(function (n) { if (!zPorNombre[n.zona]) { var det = (d.zonas || []).filter(function (z) { return z.nombre === n.zona; })[0] || {}; zPorNombre[n.zona] = { nombre: n.zona, detalle: det.detalle || "", nota: det.nota || "", nodos: [] }; zonas.push(zPorNombre[n.zona]); } zPorNombre[n.zona].nodos.push(n); });
+  zonas.forEach(function (z) {
+    z.rect = m("rect", { rx: 10, "class": "zona" }); b.svg.appendChild(z.rect);
+    z.tit = m("text", { "font-size": 10, "class": "zt" }, (z.nombre + (z.detalle ? " · " + z.detalle : "")).toUpperCase()); b.svg.appendChild(z.tit);
+    if (z.nota) { z.nt = m("text", { "font-size": 10, "class": "tw" }, z.nota); b.svg.appendChild(z.nt); }
+  });
+  var capaEnlaces = m("g", {}); b.svg.appendChild(capaEnlaces);
+  var enlaces = (d.enlaces || []).filter(function (e) { return porId[e.de] && porId[e.a]; }).map(function (e) {
+    var curva = e.curva === "Sí", el = curva ? m("path", { fill: "none", "class": "tl", "stroke-width": 2 }) : m("line", { "class": "tl", "stroke-width": 2 });
+    capaEnlaces.appendChild(el); var tx = null; if (e.etiqueta) { tx = m("text", { "text-anchor": "middle", "font-size": 10, "class": "tt" }, e.etiqueta); capaEnlaces.appendChild(tx); }
+    return { a: porId[e.de], b: porId[e.a], curva: curva, el: el, tx: tx };
+  });
+  function borde(n, px, py) {
+    var cx = n.x + n.w / 2, cy = n.y + n.h / 2, dx = px - cx, dy = py - cy; if (!dx && !dy) return [cx, cy];
+    var k = Math.min(dx ? (n.w / 2) / Math.abs(dx) : Infinity, dy ? (n.h / 2) / Math.abs(dy) : Infinity); return [cx + dx * k, cy + dy * k];
+  }
+  function trazar() {
+    zonas.forEach(function (z) {
+      var x1 = Infinity, y1 = Infinity, x2 = 0, y2 = 0; z.nodos.forEach(function (n) { x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + n.w); y2 = Math.max(y2, n.y + n.h); });
+      var tope = z.nota ? 46 : 28, ancho = Math.max(x2 - x1 + 28, z.tit.textContent.length * 6.2 + 24, z.nt ? z.nt.textContent.length * 5.6 + 24 : 0);
+      z.rect.setAttribute("x", x1 - 14); z.rect.setAttribute("y", y1 - tope); z.rect.setAttribute("width", ancho); z.rect.setAttribute("height", y2 - y1 + tope + 14);
+      z.tit.setAttribute("x", x1 - 4); z.tit.setAttribute("y", y1 - tope + 16); if (z.nt) { z.nt.setAttribute("x", x1 - 4); z.nt.setAttribute("y", y1 - tope + 31); }
+    });
+    enlaces.forEach(function (e) {
+      var A = e.a, B = e.b, x1, y1, x2, y2, mx, my;
+      if (e.curva) {
+        x1 = A.x + A.w / 2; y1 = A.y + A.h; x2 = B.x + B.w / 2; y2 = B.y + B.h; var fondo = Math.max(y1, y2) + 60, c = Math.max(40, (fondo - (y1 + y2) / 2) / 0.75);
+        e.el.setAttribute("d", "M" + x1 + "," + y1 + " C" + x1 + "," + (y1 + c) + " " + x2 + "," + (y2 + c) + " " + x2 + "," + y2); mx = (x1 + x2) / 2; my = (y1 + y2) / 2 + c * 0.75 - 6;
+      } else {
+        var p1 = borde(A, B.x + B.w / 2, B.y + B.h / 2), p2 = borde(B, A.x + A.w / 2, A.y + A.h / 2); x1 = p1[0]; y1 = p1[1]; x2 = p2[0]; y2 = p2[1];
+        e.el.setAttribute("x1", x1); e.el.setAttribute("y1", y1); e.el.setAttribute("x2", x2); e.el.setAttribute("y2", y2); mx = (x1 + x2) / 2; my = (y1 + y2) / 2 - 4;
+      }
+      if (e.tx) { e.tx.setAttribute("x", mx); e.tx.setAttribute("y", my); }
+    });
+  }
+  function guardar() { var dd = P.d(); dd.posiciones = dd.posiciones || {}; dd.posiciones.topo = dd.posiciones.topo || {}; nodos.forEach(function (n) { dd.posiciones.topo[n.id] = [Math.round(n.x), Math.round(n.y)]; }); P.guardar(); }
+  function punto(ev) { var pt = b.svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(b.svg.getScreenCTM().inverse()); }
+  function tamano() { var mx = 0, my = 0; nodos.forEach(function (n) { mx = Math.max(mx, n.x + n.w); my = Math.max(my, n.y + n.h); }); return [Math.max(760, Math.ceil(mx + 40)), Math.max(300, Math.ceil(my + 50 + (hayCurva ? 70 : 0)))]; }
+
+  nodos.forEach(function (n) {
+    var g = m("g", { "class": "tn " + n.cls, transform: "translate(" + n.x + "," + n.y + ")" });
+    g.appendChild(m("rect", { x: 0, y: 0, width: n.w, height: n.h, rx: 8, "stroke-width": 1.6 }));
+    n.tl.forEach(function (l, k) { g.appendChild(m("text", { x: n.w / 2, y: 19 + k * 15, "text-anchor": "middle", "font-size": 12 }, l)); });
+    if (n.sub) g.appendChild(m("text", { x: n.w / 2, y: 19 + n.tl.length * 15, "text-anchor": "middle", "font-size": 10.5, "font-weight": 400 }, n.sub));
+    function mover(x, y) { n.x = Math.max(16, Math.min(VW - n.w, x)); n.y = Math.max(50, Math.min(VH - n.h, y)); g.setAttribute("transform", "translate(" + n.x + "," + n.y + ")"); trazar(); }
+    if (editable) {
+      g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", n.tl.join(" ") + ": arrastra o usa las flechas para moverlo"); g.style.touchAction = "none";
+      var dx = 0, dy = 0, activo = false;
+      g.addEventListener("pointerdown", function (ev) { var q = punto(ev); dx = q.x - n.x; dy = q.y - n.y; activo = true; g.setPointerCapture(ev.pointerId); g.classList.add("drag"); ev.preventDefault(); });
+      g.addEventListener("pointermove", function (ev) { if (!activo) return; var q = punto(ev); mover(q.x - dx, q.y - dy); });
+      var soltar = function () { if (!activo) return; activo = false; g.classList.remove("drag"); guardar(); var t = tamano(); if (t[0] !== VW || t[1] !== VH) P.topoOnPrem(mount, editable); };
+      g.addEventListener("pointerup", soltar); g.addEventListener("pointercancel", soltar);
+      g.addEventListener("keydown", function (ev) {
+        var paso = ev.shiftKey ? 24 : 8, k = ev.key, mx = k === "ArrowLeft" ? -paso : k === "ArrowRight" ? paso : 0, my = k === "ArrowUp" ? -paso : k === "ArrowDown" ? paso : 0;
+        if (mx || my) { ev.preventDefault(); mover(n.x + mx, n.y + my); guardar(); }
+      });
+    }
+    b.svg.appendChild(g);
+  });
+  trazar();
+  if (editable) { b.svg.classList.add("edit"); b.svg.setAttribute("role", "group"); }
+  mount.appendChild(b.svg);
+};
+/* Vuelve a la distribución inicial (la del caso precargado si el inventario coincide, o la automática). */
+P.topoRestablecer = function () {
+  var s = P.semilla(), d = P.d(), aplica = s.activos.filter(P.enDiagrama).every(function (a) { return d.activos.some(function (x) { return x.id === a.id && x.nombre === a.nombre; }); });
+  d.posiciones = d.posiciones || {}; d.posiciones.topo = aplica ? s.posiciones.topo : {}; P.guardar();
 };
 
 root.P = P;

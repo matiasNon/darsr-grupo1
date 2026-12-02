@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Alcance del SGSI</title>
 <meta name="description" content="Datos del grupo, alcance del SGSI, objetivos de la migración y criterio de aceptación del riesgo.">
@@ -10,20 +12,32 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 01 · GOBERNANZA & ALCANCE</div>
+    <h1 class="page-title">Alcance del SGSI y Criterio de Aceptación</h1>
+    <p class="page-desc">Definición de parámetros del grupo de trabajo, alcance organizativo, objetivos de migración a la nube y umbral de riesgo aceptable.</p>
+  </div>
+
   <section class="card" aria-label="Datos del grupo">
-    <h2>1. Datos del grupo y del proyecto</h2>
-    <p class="note">El número de grupo (N) actualiza en todo el proyecto los identificadores <b>R-GN-XX</b>, la red <b>10.N.0.0/16</b>, la base <b>darsr_gN</b> y los nombres del repositorio y de la URL.</p>
+    <div class="card-header">
+      <h2>1. Datos del grupo y del proyecto</h2>
+      <p class="note">El número de grupo (N) actualiza en todo el proyecto los identificadores <b>R-GN-XX</b>, la red <b>10.N.0.0/16</b>, la base <b>darsr_gN</b> y los nombres del repositorio y de la URL.</p>
+    </div>
     <div id="fGrupo"></div>
   </section>
 
   <section class="card" aria-label="Alcance del SGSI">
-    <h2>2. Alcance del SGSI, objetivos y criterio de aceptación</h2>
-    <p class="note">Se define antes de evaluar los riesgos. El umbral numérico se usa para comparar automáticamente el riesgo residual en Verificación.</p>
+    <div class="card-header">
+      <h2>2. Alcance del SGSI, objetivos y criterio de aceptación</h2>
+      <p class="note">Se define antes de evaluar los riesgos. El umbral numérico se usa para comparar automáticamente el riesgo residual en Verificación.</p>
+    </div>
     <div id="fAlcance"></div>
   </section>
 
   <section class="card" aria-label="Escala de evaluación">
-    <h2>3. Escalas de evaluación (R = P × I)</h2>
+    <div class="card-header">
+      <h2>3. Escalas de evaluación (R = P × I)</h2>
+    </div>
     <div class="cols2">
       <div><h3>Probabilidad (P)</h3><ul class="list" id="escP"></ul></div>
       <div><h3>Impacto (I)</h3><ul class="list" id="escI"></ul></div>

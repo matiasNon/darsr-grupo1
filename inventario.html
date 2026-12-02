@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Inventario de activos</title>
 <meta name="description" content="Inventario de activos on premise de TecnoNorte con tipo, zona, dirección IP, servicio, clasificación y responsable.">
@@ -10,43 +12,128 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 02 · INFRAESTRUCTURA ON PREMISE</div>
+    <h1 class="page-title">Inventario de Activos y Topología</h1>
+    <p class="page-desc">Catálogo de activos de la tienda TecnoNorte, segmentación de red por VLANs (DMZ, usuarios, servidores) y clasificación de la información.</p>
+  </div>
+
   <section class="card" aria-label="Resumen del inventario">
-    <h2>Resumen del inventario</h2>
+    <div class="card-header">
+      <h2>Resumen del inventario</h2>
+    </div>
     <div class="kpis" id="kpis"></div>
   </section>
+
+  <section class="card" aria-label="Topología on premise">
+    <div class="card-header">
+      <h2>Topología de red on premise</h2>
+      <p class="note">Se dibuja a partir del inventario: cada zona es un recuadro y cada conexión sale de la lista de enlaces. Colores: borde/ISP (azul), red (ámbar y violeta), servidores (verde) y datos/almacenamiento (rojo).</p>
+    </div>
+    <div class="topo-tools"><span class="note">Arrastra los equipos con el mouse (o selecciónalos y usa las flechas). La posición se guarda en el proyecto.</span> <button type="button" id="topoReset">Restablecer posiciones</button></div>
+    <div id="topo"></div>
+  </section>
+
   <section class="card" aria-label="Activos">
-    <h2>Activos de la infraestructura on premise</h2>
-    <p class="note">Cargado desde las especificaciones técnicas de la topología, la tienda web y la base de datos. Zonas: DMZ 200.100.0.0/29 (VLAN 100), LAN Usuarios 192.168.10.0/24 (VLAN 10), LAN Servidores 192.168.20.0/24 (VLAN 20), enlace ISP (VLAN 99). <b>No se registran contraseñas</b> en este inventario.</p>
+    <div class="card-header">
+      <h2>Activos de la infraestructura on premise</h2>
+      <p class="note">Registra cada equipo, servicio o dato con su zona, IP, clasificación y responsable. «Mostrar en el diagrama» controla si aparece en la topología (las aplicaciones y los datos se omiten por defecto). <b>No se registran contraseñas</b> en este inventario.</p>
+    </div>
     <div id="crud"></div>
+  </section>
+
+  <section class="card" aria-label="Zonas de red">
+    <div class="card-header">
+      <h2>Zonas de red</h2>
+      <p class="note">Define las zonas (DMZ, LAN, nube…) con su segmento o VLAN. El nombre debe coincidir con el que usas en los activos; si lo renombras aquí, se actualiza en los activos.</p>
+    </div>
+    <div id="crudZonas"></div>
+  </section>
+
+  <section class="card" aria-label="Conexiones de red">
+    <div class="card-header">
+      <h2>Conexiones entre equipos</h2>
+      <p class="note">Cada fila es una línea del diagrama. Usa «curvar» para que un enlace rodee a los equipos en vez de cruzarlos.</p>
+    </div>
+    <div id="crudEnlaces"></div>
   </section>
 </main>
 <script src="common.js"></script>
 <script src="proyecto.js"></script>
 <script>
 (function () {
-  var $ = RA.$, el = RA.el;
+  var $ = RA.$;
   P.cabecera("inventario.html");
+  function nombreActivo(id) { var a = P.d().activos.filter(function (x) { return x.id === id; })[0]; return a ? a.id + " · " + a.nombre : id; }
+  function zonasDisponibles() {
+    var v = [], vistos = {};
+    P.d().zonas.forEach(function (z) { if (!vistos[z.nombre]) { vistos[z.nombre] = 1; v.push(z.nombre); } });
+    P.d().activos.forEach(function (a) { if (a.zona && !vistos[a.zona]) { vistos[a.zona] = 1; v.push(a.zona); } });
+    return v;
+  }
   function kpis() {
     var k = $("kpis"); k.textContent = ""; var a = P.d().activos;
     k.appendChild(P.kpi(a.length, "Activos"));
     P.CLASIF.slice().reverse().forEach(function (c) { k.appendChild(P.kpi(a.filter(function (x) { return x.clasif === c; }).length, "Clasificación " + c)); });
     var zonas = {}; a.forEach(function (x) { zonas[x.zona] = 1; }); k.appendChild(P.kpi(Object.keys(zonas).length, "Zonas de red"));
   }
-  kpis();
-  RA.crud({ mount: $("crud"), prefix: "A", agregar: "＋ Agregar activo", vacio: "Sin activos.",
+  function topo() { P.topoOnPrem($("topo"), true); }
+  function todo() { kpis(); topo(); }
+  todo();
+  $("topoReset").addEventListener("click", function () { P.topoRestablecer(); topo(); });
+
+  var tablaZonas, tablaEnlaces, tablaActivos;
+  tablaActivos = RA.crud({ mount: $("crud"), prefix: "A", agregar: "＋ Agregar activo", vacio: "Sin activos.",
     fields: [
       { k: "nombre", label: "Activo", req: true }, { k: "tipo", label: "Tipo", type: "select", options: P.TIPOS },
-      { k: "zona", label: "Zona", type: "select", options: P.ZONAS }, { k: "ip", label: "Dirección IP" },
+      { k: "zona", label: "Zona", type: "select", options: zonasDisponibles }, { k: "ip", label: "Dirección IP" },
       { k: "servicio", label: "Servicio / sistema", type: "textarea", req: true }, { k: "clasif", label: "Clasificación de la información", type: "select", options: P.CLASIF, def: "Interna" },
-      { k: "responsable", label: "Responsable", req: true }
+      { k: "responsable", label: "Responsable", req: true },
+      { k: "diagrama", label: "Mostrar en el diagrama", type: "select", options: ["Sí", "No"], def: "Sí" }
     ],
     cols: [
       { h: "ID", f: function (r) { return r.id; } }, { h: "Activo", f: function (r) { return r.nombre; } }, { h: "Tipo", f: function (r) { return r.tipo; } },
       { h: "Zona", f: function (r) { return r.zona; } }, { h: "IP", f: function (r) { return r.ip; } }, { h: "Servicio", f: function (r) { return r.servicio; } },
       { h: "Clasificación", f: function (r) { return r.clasif; } }, { h: "Responsable", f: function (r) { return r.responsable; } },
+      { h: "Diagrama", f: function (r) { return P.enDiagrama(r) ? "Sí" : "No"; } },
       { h: "Riesgos", f: function (r) { return P.d().riesgos.filter(function (x) { return x.activo === r.id; }).map(function (x) { return x.id; }).join(", ") || "—"; } }
     ],
-    get: function () { return P.d().activos; }, set: function (l) { P.d().activos = l; P.guardar(); }, onChange: kpis
+    get: function () { return P.d().activos; },
+    set: function (l) {
+      var d = P.d(); d.activos = l;
+      d.enlaces = d.enlaces.filter(function (e) { return l.some(function (a) { return a.id === e.de; }) && l.some(function (a) { return a.id === e.a; }); });
+      P.guardar(); if (tablaEnlaces) tablaEnlaces.render();
+    },
+    onChange: todo
+  });
+
+  tablaZonas = RA.crud({ mount: $("crudZonas"), prefix: "Z", agregar: "＋ Agregar zona", vacio: "Sin zonas definidas: se dibujará una por cada nombre usado en los activos.",
+    fields: [
+      { k: "nombre", label: "Nombre de la zona", req: true }, { k: "detalle", label: "Segmento / VLAN", placeholder: "192.168.10.0/24 · VLAN 10" },
+      { k: "nota", label: "Nota visible en el diagrama (opcional)" }
+    ],
+    get: function () { return P.d().zonas; },
+    set: function (l) {
+      var d = P.d(), ant = d.zonas;
+      l.forEach(function (z) { var o = ant.filter(function (x) { return x.id === z.id; })[0]; if (o && o.nombre !== z.nombre) d.activos.forEach(function (a) { if (a.zona === o.nombre) a.zona = z.nombre; }); });
+      d.zonas = l; P.guardar();
+    },
+    onChange: function () { todo(); tablaActivos.render(); }
+  });
+
+  tablaEnlaces = RA.crud({ mount: $("crudEnlaces"), prefix: "L", agregar: "＋ Agregar conexión", vacio: "Sin conexiones: el diagrama mostrará los equipos sin líneas.",
+    fields: [
+      { k: "de", label: "Desde", type: "select", options: function () { return P.d().activos.map(function (a) { return { v: a.id, l: a.id + " · " + a.nombre }; }); }, req: true },
+      { k: "a", label: "Hacia", type: "select", options: function () { return P.d().activos.map(function (a) { return { v: a.id, l: a.id + " · " + a.nombre }; }); }, req: true },
+      { k: "etiqueta", label: "Etiqueta (interfaz, VLAN…)", placeholder: "G0/1" },
+      { k: "curva", label: "Curvar el enlace", type: "select", options: ["No", "Sí"], def: "No" }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Desde", f: function (r) { return nombreActivo(r.de); } }, { h: "Hacia", f: function (r) { return nombreActivo(r.a); } },
+      { h: "Etiqueta", f: function (r) { return r.etiqueta || "—"; } }, { h: "Curvo", f: function (r) { return r.curva === "Sí" ? "Sí" : "No"; } }
+    ],
+    validar: function (row) { return row.de === row.a ? "Un enlace debe unir dos equipos distintos." : ""; },
+    get: function () { return P.d().enlaces; }, set: function (l) { P.d().enlaces = l; P.guardar(); }, onChange: topo
   });
 })();
 </script>

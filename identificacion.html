@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Identificación de amenazas y vulnerabilidades</title>
 <meta name="description" content="Falencias de la arquitectura, la tienda web y la base de datos de TecnoNorte, cada una respaldada con su evidencia.">
@@ -10,13 +12,24 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 03 · DIAGNÓSTICO DE VULNERABILIDADES</div>
+    <h1 class="page-title">Identificación de Amenazas y Vulnerabilidades</h1>
+    <p class="page-desc">Registro detallado de brechas de seguridad técnicas descubiertas en código PHP, base de datos MariaDB y arquitectura de red on premise.</p>
+  </div>
+
   <section class="card" aria-label="Resumen">
-    <h2>Falencias identificadas</h2>
+    <div class="card-header">
+      <h2>Falencias identificadas</h2>
+    </div>
     <div class="kpis" id="kpis"></div>
   </section>
+
   <section class="card" aria-label="Amenazas y vulnerabilidades">
-    <h2>Amenazas, vulnerabilidades y evidencias por activo</h2>
-    <p class="note">Cada hallazgo se respalda con evidencia verificable: archivo y línea del código entregado, script SQL o especificación técnica. Los que indican «a confirmar» se basan en la ausencia de evidencia y deben validarse.</p>
+    <div class="card-header">
+      <h2>Amenazas, vulnerabilidades y evidencias por activo</h2>
+      <p class="note">Cada hallazgo se respalda con evidencia verificable: archivo y línea del código entregado, script SQL o especificación técnica. Los que indican «a confirmar» se basan en la ausencia de evidencia y deben validarse.</p>
+    </div>
     <div id="crud"></div>
   </section>
 </main>

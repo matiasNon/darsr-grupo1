@@ -1,4 +1,4 @@
-/* DARSR · módulo común (derivado de RiskAndes) (cálculo de riesgo, almacenamiento, interfaz, XLSX). Sin dependencias. */
+/* DARSR · módulo común (cálculo de riesgo, interfaz, XLSX). Sin dependencias. */
 (function (root) {
 "use strict";
 /* ============ Modelo de cálculo (R = P × I) ============ */
@@ -21,36 +21,13 @@ var ISO = {
 };
 
 
-var CASO = [];
-
-
-/* ================= RiskAndes · módulo común ================= */
-var RA = { nivelDe: nivelDe, calc: calc, ISO: ISO, CASO: CASO };
+var RA = { nivelDe: nivelDe, calc: calc, ISO: ISO };
 var extra = {
   "A.5.1": "Políticas de seguridad de la información", "A.5.23": "Seguridad de la información en el uso de servicios en la nube",
   "A.5.24": "Planificación y preparación de la gestión de incidentes", "A.5.29": "Seguridad de la información durante una interrupción",
   "A.8.9": "Gestión de la configuración", "A.8.12": "Prevención de fuga de datos", "A.8.32": "Gestión de cambios"
 };
 Object.keys(extra).forEach(function (k) { ISO[k] = extra[k]; });
-
-RA.KEYS = { riesgos: "riskandes.v1", inv: "riskandes.inv", mig: "riskandes.mig", cont: "riskandes.cont", sgsi: "riskandes.sgsi", nube: "riskandes.nube", meta: "riskandes.meta" };
-RA.META_DEF = { org: "CoopAndes Digital", titulo: "Plan de migración a la nube y matriz de riesgos", grupo: "", integrantes: "", docente: "Daniel Ruz Moreno", asignatura: "Diseño de Arquitectura de Redes Seguras" };
-RA.INV_DEF = { titulo: "", descripcion: "", activos: [], enlaces: [], origen: "manual" };
-RA.NUBE_DEF = { proveedor: "", region: "", zonas: [], instancias: [], reglas: [] };
-
-var mem = {};
-RA.clone = function (v) { return JSON.parse(JSON.stringify(v)); };
-RA.load = function (key, def) {
-  if (key in mem) return mem[key];
-  var v = null;
-  try { var s = localStorage.getItem(key); if (s) v = JSON.parse(s); } catch (e) { v = null; }
-  if (v === null || (Array.isArray(def) && !Array.isArray(v))) v = RA.clone(def);
-  mem[key] = v; return v;
-};
-RA.save = function (key, val) { mem[key] = val; try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} };
-RA.riesgos = function () { return RA.load(RA.KEYS.riesgos, CASO); };
-RA.res = function (x) { return x.pr && x.ir ? calc(x.pr, x.ir) : calc(x.p, x.i); };
-RA.esc = function (s) { return String(s == null ? "" : s); };
 
 /* ---- CSV ---- */
 RA.csvCell = function (v) {
@@ -145,27 +122,102 @@ RA.toggleTema = function () {
 RA.PAGINAS = [["index.html","Panel"],["alcance.html","Alcance"],["inventario.html","Inventario"],["identificacion.html","Identificación"],["matriz.html","Matriz"],["tratamiento.html","Tratamiento"],["migracion.html","Migración"],["verificacion.html","Verificación"],["politica.html","Política"],["documento.html","Documento"]];
 RA.header = function (activa, acciones) {
   RA.tema();
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var tParam = params.get("theme") || params.get("tema");
+    if (tParam === "light" || tParam === "dark") {
+      document.documentElement.setAttribute("data-theme", tParam);
+      try { localStorage.setItem("darsr.tema", tParam); } catch (e) {}
+    }
+  } catch (e) {}
   var h = $("top"); h.className = "top"; h.textContent = "";
+
+  var topRow = el("div", "top-header-row");
   var b = el("div", "brand");
-  b.innerHTML = '<svg viewBox="0 0 48 48" role="img" aria-label="Logotipo DARSR"><rect width="48" height="48" rx="10" fill="#1f5fbf"/><path d="M4 38 L17 16 L24 27 L30 19 L44 38 Z" fill="#ffffff" opacity=".95"/><path d="M17 16 L20 21 L14 21 Z" fill="#d93636"/><circle cx="35" cy="12" r="4" fill="#f2c230"/></svg>';
-  var t = el("div"); t.appendChild(el("h1", "", "DARSR")); t.appendChild(el("p", "", "Migración segura a AWS · gestión de riesgos")); b.appendChild(t); h.appendChild(b);
-  var nav = el("nav", "nav"); nav.setAttribute("aria-label", "Secciones");
-  RA.PAGINAS.forEach(function (p) { var a = el("a", "", p[1]); a.href = p[0]; if (p[0] === activa) a.setAttribute("aria-current", "page"); nav.appendChild(a); });
-  h.appendChild(nav);
+  var ns = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS(ns, tag);
+    Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    return node;
+  }
+  var logo = svgEl("svg", { viewBox: "0 0 48 48", role: "img", "aria-label": "Logotipo DARSR" });
+  logo.appendChild(svgEl("rect", { width: 48, height: 48, rx: 11, fill: "#2563eb" }));
+  // Modern cybersecurity shield
+  logo.appendChild(svgEl("path", { d: "M24 7 L38 12 V24 C38 33 29 39.5 24 41.5 C19 39.5 10 33 10 24 V12 Z", fill: "#1d4ed8", stroke: "#93c5fd", "stroke-width": "1.5" }));
+  // AWS Cloud motif inside shield
+  logo.appendChild(svgEl("path", { d: "M18 29 A3.5 3.5 0 0 1 20.5 24 A4.5 4.5 0 0 1 29 25 A3 3 0 0 1 28 30.5 H18 Z", fill: "#ffffff", opacity: ".95" }));
+  // Security check / center beacon
+  logo.appendChild(svgEl("circle", { cx: 24, cy: 21, r: 2.2, fill: "#f59e0b" }));
+  b.appendChild(logo);
+
+  var tWrap = el("div", "brand-text");
+  var tTitle = el("div", "brand-title-wrap");
+  tTitle.appendChild(el("h1", "", "DARSR"));
+  tTitle.appendChild(el("span", "brand-badge", "AWS SGSI"));
+  tWrap.appendChild(tTitle);
+  tWrap.appendChild(el("p", "", "Migración segura a AWS · gestión de riesgos"));
+  b.appendChild(tWrap);
+  topRow.appendChild(b);
+
   var ac = el("div", "actions");
-  (acciones || []).concat([{ label: "Tema", fn: RA.toggleTema, aria: "Cambiar tema claro u oscuro" }]).forEach(function (x) {
-    var bt = el("button", x.cls || "", x.label); bt.type = "button"; if (x.id) bt.id = x.id; if (x.aria) bt.setAttribute("aria-label", x.aria); bt.addEventListener("click", x.fn); ac.appendChild(bt);
+  var themeBtn;
+  function updateThemeLabel() {
+    if (!themeBtn) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark" || (!document.documentElement.getAttribute("data-theme") && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    themeBtn.textContent = isDark ? "☀️ Claro" : "🌙 Oscuro";
+    themeBtn.title = "Cambiar a modo " + (isDark ? "claro" : "oscuro");
+  }
+
+  (acciones || []).forEach(function (x) {
+    var bt = el("button", x.cls || "", x.label);
+    bt.type = "button";
+    if (x.id) bt.id = x.id;
+    if (x.aria) bt.setAttribute("aria-label", x.aria);
+    bt.addEventListener("click", x.fn);
+    ac.appendChild(bt);
   });
-  h.appendChild(ac); return ac;
+
+  themeBtn = el("button", "theme-toggle-btn", "Tema");
+  themeBtn.type = "button";
+  themeBtn.setAttribute("aria-label", "Cambiar tema claro u oscuro");
+  themeBtn.addEventListener("click", function () {
+    RA.toggleTema();
+    updateThemeLabel();
+  });
+  updateThemeLabel();
+  ac.appendChild(themeBtn);
+  topRow.appendChild(ac);
+  h.appendChild(topRow);
+
+  var nav = el("nav", "nav");
+  nav.setAttribute("aria-label", "Secciones");
+  RA.PAGINAS.forEach(function (p) {
+    var a = el("a", "", p[1]);
+    a.href = p[0];
+    if (p[0] === activa) a.setAttribute("aria-current", "page");
+    nav.appendChild(a);
+  });
+  h.appendChild(nav);
+
+  return ac;
 };
 
 /* ---- Matriz de calor 5×5 ---- */
 RA.heat = function (cont, risks, modo) {
   cont.textContent = "";
-  var mapa = {};
+  cont.setAttribute("role", "img");
+  var etiqueta = modo === "inh" ? "Matriz de calor de riesgos inherentes" : "Matriz de calor de riesgos residuales";
+  var datos = [];
   risks.forEach(function (x) {
-    var p = modo === "inh" ? x.p : (x.pr || x.p), i = modo === "inh" ? x.i : (x.ir || x.i), k = p + "-" + i; (mapa[k] = mapa[k] || []).push(x.id);
+    if (!x || typeof x !== "object") return;
+    var p = modo === "inh" ? x.p : (x.pr || x.p), i = modo === "inh" ? x.i : (x.ir || x.i);
+    p = +p; i = +i;
+    if (x.id != null && isFinite(p) && Math.floor(p) === p && p >= 1 && p <= 5 && isFinite(i) && Math.floor(i) === i && i >= 1 && i <= 5) datos.push({ id: x.id, p: p, i: i });
   });
+  var detalle = datos.map(function (x) { return x.id + ": P " + x.p + ", I " + x.i + "."; });
+  cont.setAttribute("aria-label", etiqueta + (detalle.length ? ". " + detalle.join(" ") : ". Sin riesgos."));
+  var mapa = {};
+  datos.forEach(function (x) { var k = x.p + "-" + x.i; (mapa[k] = mapa[k] || []).push(x.id); });
   for (var p = 5; p >= 1; p--) {
     cont.appendChild(el("div", "ax", String(p)));
     for (var i = 1; i <= 5; i++) {
@@ -182,7 +234,7 @@ RA.heat = function (cont, risks, modo) {
 /* ---- Tabla genérica: cols = [{h, f(row, i) -> texto | Node | [Node]}] ---- */
 RA.table = function (cols, rows, vacio) {
   var w = el("div", "tablewrap"), t = el("table"), th = el("thead"), tr = el("tr");
-  cols.forEach(function (c) { var h = el("th", c.cls || "", c.h); tr.appendChild(h); }); th.appendChild(tr); t.appendChild(th);
+  cols.forEach(function (c) { var h = el("th", c.cls || "", c.h); h.setAttribute("scope", "col"); tr.appendChild(h); }); th.appendChild(tr); t.appendChild(th);
   var tb = el("tbody");
   if (!rows.length) { var r0 = el("tr"), td = el("td", "empty", vacio || "Sin registros."); td.colSpan = cols.length; r0.appendChild(td); tb.appendChild(r0); }
   rows.forEach(function (row, idx) {
@@ -217,7 +269,7 @@ RA.crud = function (o) {
       if (f.type === "textarea") { ctl = el("textarea"); }
       else if (f.type === "select") { ctl = el("select"); opts(f).forEach(function (x) { var op = el("option", "", x.l); op.value = x.v; ctl.appendChild(op); }); }
       else if (f.type === "checks") {
-        ctl = el("div", "checks"); lab.removeAttribute("for"); ctl.id = uid;
+        ctl = el("div", "checks"); lab.removeAttribute("for"); lab.id = uid + "-label"; ctl.id = uid; ctl.setAttribute("role", "group"); ctl.setAttribute("aria-labelledby", lab.id);
         var os = opts(f); if (!os.length) ctl.appendChild(el("span", "note", f.vacio || "Sin opciones disponibles."));
         os.forEach(function (x) { var l = el("label", "chk"), c = el("input"); c.type = "checkbox"; c.value = x.v; l.appendChild(c); l.appendChild(document.createTextNode(" " + x.l)); ctl.appendChild(l); });
       } else { ctl = el("input"); ctl.type = f.type || "text"; }
@@ -271,8 +323,8 @@ RA.crud = function (o) {
     var cols = (o.cols || o.fields.map(function (f) { return { h: f.label, f: function (r) { var v = r[f.k]; return Array.isArray(v) ? v.join(", ") : v; } }; })).slice();
     cols.push({ h: "Acciones", cls: "noprint", f: function (r) {
       var out = [], mk = function (txt, cls, fn) { var b = el("button", "small " + cls, txt); b.type = "button"; b.style.marginRight = "4px"; b.addEventListener("click", fn); out.push(b); };
-      mk("Editar", "", function () { abrir(r); });
-      if (!o.sinBorrar) mk("Borrar", "danger", function () { if (!window.confirm("¿Borrar " + r.id + "?")) return; o.set(o.get().filter(function (x) { return x.id !== r.id; })); dibujar(); if (o.onChange) o.onChange(); });
+      mk("Editar", "", function () { abrir(r); }); out[out.length - 1].setAttribute("aria-label", "Editar " + r.id);
+      if (!o.sinBorrar) { mk("Borrar", "danger", function () { if (!window.confirm("¿Borrar " + r.id + "?")) return; o.set(o.get().filter(function (x) { return x.id !== r.id; })); dibujar(); if (o.onChange) o.onChange(); }); out[out.length - 1].setAttribute("aria-label", "Borrar " + r.id); }
       (o.rowActions ? o.rowActions(r) : []).forEach(function (a) { mk(a.label, a.cls || "", a.fn); });
       return out;
     } });

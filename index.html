@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Panel de resumen</title>
 <meta name="description" content="Sistema de gestión de riesgos para la migración segura de TecnoNorte a AWS: panel de resumen del proyecto.">
@@ -10,23 +12,38 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header">
+    <div class="page-meta-badge"><span class="badge-dot pulse"></span> RESUMEN EJECUTIVO · SGSI & AWS</div>
+    <h1 class="page-title">Panel de Control de Seguridad y Migración</h1>
+    <p class="page-desc">Monitoreo integral de riesgos bajo ISO/IEC 27001:2022, avance de implementación técnica en AWS y cumplimiento del criterio de aceptación.</p>
+  </div>
+
   <section class="card" aria-label="Indicadores del proyecto">
-    <h2>Panel de resumen del proyecto</h2>
-    <p class="note" id="sub"></p>
+    <div class="card-header">
+      <h2>Indicadores clave del proyecto</h2>
+      <p class="note" id="sub"></p>
+    </div>
     <div class="kpis" id="kpis"></div>
   </section>
 
   <section class="card" aria-label="Riesgos por nivel">
-    <h2>Riesgos por nivel: inherente y residual verificado</h2>
+    <div class="card-header">
+      <h2>Riesgos por nivel: inherente vs. residual verificado</h2>
+    </div>
     <div class="cols2">
       <div><h3>Inherente (antes de los controles)</h3><div class="kpis" id="kInh"></div></div>
       <div><h3>Residual (según verificación)</h3><div class="kpis" id="kRes"></div></div>
     </div>
-    <p class="note">El residual sólo baja cuando una prueba de verificación queda «Aprobada» con su probabilidad e impacto residuales. Mientras tanto se mantiene el valor inherente. Criterio de aceptación vigente: riesgo residual ≤ <b id="umbral"></b>.</p>
+    <div class="info-callout">
+      <span class="callout-icon">ℹ</span>
+      <p class="note">El residual sólo baja cuando una prueba de verificación queda «Aprobada» con su probabilidad e impacto residuales. Mientras tanto se mantiene el valor inherente. Criterio de aceptación vigente: riesgo residual ≤ <b id="umbral"></b>.</p>
+    </div>
   </section>
 
   <section class="card" aria-label="Mapas de calor">
-    <h2>Mapas de calor 5×5</h2>
+    <div class="card-header">
+      <h2>Mapas de calor 5×5</h2>
+    </div>
     <div class="cols2">
       <div><h3>Inherente</h3><div id="mInh"></div></div>
       <div><h3>Residual</h3><div id="mRes"></div></div>
@@ -35,12 +52,16 @@
   </section>
 
   <section class="card" aria-label="Priorización">
-    <h2>Priorización automática (mayor riesgo primero)</h2>
+    <div class="card-header">
+      <h2>Priorización automática (mayor riesgo primero)</h2>
+    </div>
     <div id="prio"></div>
   </section>
 
   <section class="card" aria-label="Estado de la entrega">
-    <h2>Estado de la entrega</h2>
+    <div class="card-header">
+      <h2>Estado de la entrega y verificación</h2>
+    </div>
     <ul class="list" id="check"></ul>
   </section>
 </main>

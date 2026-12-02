@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARSR · Documento técnico</title>
 <meta name="description" content="Documento técnico del proyecto generado automáticamente por el sistema a partir de los datos registrados.">
@@ -10,9 +12,17 @@
 <body>
 <header id="top"></header>
 <main>
+  <div class="page-header noprint">
+    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 09 · DOCUMENTACIÓN FORMAL</div>
+    <h1 class="page-title">Generación del Documento Técnico Oficial</h1>
+    <p class="page-desc">Informe técnico integral generado automáticamente para entrega académica y defensa frente al docente evaluador.</p>
+  </div>
+
   <section class="card noprint" aria-label="Generar documento">
-    <h2>Documento técnico en PDF</h2>
-    <p class="note">El documento se arma solo con los datos registrados en el sistema (secciones 0 a 9). Pulsa <b>Generar PDF</b> y en el diálogo elige «Guardar como PDF» como destino (recomendado: tamaño A4, activar «Gráficos de fondo» para conservar los colores).</p>
+    <div class="card-header">
+      <h2>Documento técnico en PDF</h2>
+      <p class="note">El documento se arma automáticamente con los datos registrados en el sistema (secciones 0 a 9). Pulsa <b>Generar PDF</b> y en el diálogo elige «Guardar como PDF» como destino (recomendado: tamaño A4, activar «Gráficos de fondo» para conservar colores de estado).</p>
+    </div>
     <button class="primary" type="button" id="btnPdf">Generar PDF</button>
     <h3>Revisión previa a la entrega</h3>
     <ul class="list" id="check"></ul>
@@ -60,8 +70,10 @@
 
   /* 3. Inventario */
   var s3 = sec("3. Inventario de activos on premise");
+  h3(s3, "Topología on premise"); var t3 = el("div"); s3.appendChild(t3); P.topoOnPrem(t3);
   tabla(s3, [C("ID", function (r) { return r.id; }), C("Activo", function (r) { return r.nombre; }), C("Tipo", function (r) { return r.tipo; }), C("Zona", function (r) { return r.zona; }),
     C("IP", function (r) { return r.ip; }), C("Servicio", function (r) { return r.servicio; }), C("Clasificación", function (r) { return r.clasif; }), C("Responsable", function (r) { return r.responsable; })], d.activos, "Sin activos.");
+  h3(s3, "Conexiones de red"); tabla(s3, [C("ID", function (r) { return r.id; }), C("Desde", function (r) { return P.activoNombre(r.de); }), C("Hacia", function (r) { return P.activoNombre(r.a); }), C("Etiqueta", function (r) { return r.etiqueta || "—"; })], d.enlaces, "Sin conexiones registradas.");
 
   /* 4. Amenazas, vulnerabilidades y evidencias */
   var s4 = sec("4. Amenazas, vulnerabilidades y evidencias");
@@ -85,7 +97,7 @@
   h3(s7, "Plan de migración por etapas (avance " + s.avance + "%)");
   tabla(s7, [C("ID", function (r) { return r.id; }), C("Etapa", function (r) { return r.nombre + ": " + r.descripcion; }), C("Responsable", function (r) { return r.responsable; }), C("Estado", function (r) { return r.estado; }),
     C("Avance", function (r) { return (r.estado === "Completada" ? 100 : (+r.avance || 0)) + "%"; }, "num")], d.migracion.etapas, "Sin etapas.");
-  h3(s7, "Arquitectura AWS"); p(s7, "Región " + a.region + " · VPC " + a.vpc + " · Subred pública " + a.subredPublica + " · Subred privada " + a.subredPrivada); p(s7, a.descripcion);
+  h3(s7, "Arquitectura AWS"); var t7 = el("div"); s7.appendChild(t7); P.topoAws(t7); p(s7, "Región " + a.region + " · VPC " + a.vpc + " · Subred pública " + a.subredPublica + " · Subred privada " + a.subredPrivada); p(s7, a.descripcion);
   tabla(s7, [C("ID", function (r) { return r.id; }), C("Componente", function (r) { return r.componente; }), C("Detalle", function (r) { return r.detalle; }), C("Ubicación", function (r) { return r.ubicacion; })], d.migracion.componentes, "Sin componentes.");
   h3(s7, "Responsabilidad compartida");
   tabla(s7, [C("Componente", function (r) { return r.componente; }), C("AWS", function (r) { return r.aws; }), C("Grupo (cliente)", function (r) { return r.grupo; })], d.migracion.responsabilidad, "Sin filas.");
