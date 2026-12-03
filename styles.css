@@ -2174,3 +2174,9 @@ ul.list li {
     min-width: 520px;
   }
 }
+
+/* La barra superior se dibuja con JavaScript al final de la página: se reserva su alto para que el contenido no salte al cargar. */
+#top:empty { display: block; min-height: 122px; background: var(--panel); border-bottom: 1px solid var(--line); }
+@media (max-width: 960px) { #top:empty { min-height: 156px; } }
+@media (max-width: 640px) { #top:empty { min-height: 217px; } }
+@media print { #top:empty { display: none; min-height: 0; } }
