@@ -13,7 +13,7 @@
 <header id="top"></header>
 <main>
   <div class="page-header">
-    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 02 · INFRAESTRUCTURA ON PREMISE</div>
+    <div class="page-meta-badge"><span class="badge-dot" aria-hidden="true"></span> MÓDULO 02 · INFRAESTRUCTURA ON PREMISE</div>
     <h1 class="page-title">Inventario de Activos y Topología</h1>
     <p class="page-desc">Catálogo de activos de la tienda TecnoNorte, segmentación de red por VLANs (DMZ, usuarios, servidores) y clasificación de la información.</p>
   </div>
@@ -27,7 +27,7 @@
 
   <section class="card" aria-label="Topología on premise">
     <div class="card-header">
-      <h2>Topología de red on premise</h2>
+      <h2>1. Topología de red on premise</h2>
       <p class="note">Se dibuja a partir del inventario: cada zona es un recuadro y cada conexión sale de la lista de enlaces. Colores: borde/ISP (azul), red (ámbar y violeta), servidores (verde) y datos/almacenamiento (rojo).</p>
     </div>
     <div class="topo-tools"><span class="note">Arrastra los equipos con el mouse (o selecciónalos y usa las flechas). La posición se guarda en el proyecto.</span> <button type="button" id="topoReset">Restablecer posiciones</button></div>
@@ -36,15 +36,19 @@
 
   <section class="card" aria-label="Activos">
     <div class="card-header">
-      <h2>Activos de la infraestructura on premise</h2>
-      <p class="note">Registra cada equipo, servicio o dato con su zona, IP, clasificación y responsable. «Mostrar en el diagrama» controla si aparece en la topología (las aplicaciones y los datos se omiten por defecto). <b>No se registran contraseñas</b> en este inventario.</p>
+      <h2>2. Activos de la infraestructura on premise</h2>
+      <p class="note">Registra cada equipo, servicio o dato con su zona, IP, clasificación y responsable. «Mostrar en el diagrama» controla si aparece en la topología (las aplicaciones y los datos se omiten por defecto).</p>
+    </div>
+    <div class="info-callout warn">
+      <span class="callout-icon" aria-hidden="true">⚠</span>
+      <p class="note"><b>No se registran contraseñas</b> ni credenciales en este inventario.</p>
     </div>
     <div id="crud"></div>
   </section>
 
   <section class="card" aria-label="Zonas de red">
     <div class="card-header">
-      <h2>Zonas de red</h2>
+      <h2>3. Zonas de red</h2>
       <p class="note">Define las zonas (DMZ, LAN, nube…) con su segmento o VLAN. El nombre debe coincidir con el que usas en los activos; si lo renombras aquí, se actualiza en los activos.</p>
     </div>
     <div id="crudZonas"></div>
@@ -52,7 +56,7 @@
 
   <section class="card" aria-label="Conexiones de red">
     <div class="card-header">
-      <h2>Conexiones entre equipos</h2>
+      <h2>4. Conexiones entre equipos</h2>
       <p class="note">Cada fila es una línea del diagrama. Usa «curvar» para que un enlace rodee a los equipos en vez de cruzarlos.</p>
     </div>
     <div id="crudEnlaces"></div>

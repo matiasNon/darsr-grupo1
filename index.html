@@ -13,7 +13,7 @@
 <header id="top"></header>
 <main>
   <div class="page-header">
-    <div class="page-meta-badge"><span class="badge-dot pulse"></span> RESUMEN EJECUTIVO · SGSI & AWS</div>
+    <div class="page-meta-badge"><span class="badge-dot pulse" aria-hidden="true"></span> RESUMEN EJECUTIVO · SGSI Y AWS</div>
     <h1 class="page-title">Panel de Control de Seguridad y Migración</h1>
     <p class="page-desc">Monitoreo integral de riesgos bajo ISO/IEC 27001:2022, avance de implementación técnica en AWS y cumplimiento del criterio de aceptación.</p>
   </div>
@@ -29,13 +29,14 @@
   <section class="card" aria-label="Riesgos por nivel">
     <div class="card-header">
       <h2>Riesgos por nivel: inherente vs. residual verificado</h2>
+      <p class="note">Comparativa de la distribución de riesgos antes de aplicar controles y después de verificar su eficacia.</p>
     </div>
     <div class="cols2">
-      <div><h3>Inherente (antes de los controles)</h3><div class="kpis" id="kInh"></div></div>
-      <div><h3>Residual (según verificación)</h3><div class="kpis" id="kRes"></div></div>
+      <div class="subpanel"><h3>Inherente (antes de los controles)</h3><div class="kpis" id="kInh"></div></div>
+      <div class="subpanel"><h3>Residual (según verificación)</h3><div class="kpis" id="kRes"></div></div>
     </div>
     <div class="info-callout">
-      <span class="callout-icon">ℹ</span>
+      <span class="callout-icon" aria-hidden="true">ℹ</span>
       <p class="note">El residual sólo baja cuando una prueba de verificación queda «Aprobada» con su probabilidad e impacto residuales. Mientras tanto se mantiene el valor inherente. Criterio de aceptación vigente: riesgo residual ≤ <b id="umbral"></b>.</p>
     </div>
   </section>
@@ -43,17 +44,19 @@
   <section class="card" aria-label="Mapas de calor">
     <div class="card-header">
       <h2>Mapas de calor 5×5</h2>
+      <p class="note">Distribución por probabilidad (P) e impacto (I) en estado inherente y residual verificado.</p>
     </div>
     <div class="cols2">
-      <div><h3>Inherente</h3><div id="mInh"></div></div>
-      <div><h3>Residual</h3><div id="mRes"></div></div>
+      <div class="subpanel"><h3>Inherente</h3><div id="mInh"></div></div>
+      <div class="subpanel"><h3>Residual</h3><div id="mRes"></div></div>
     </div>
-    <div class="legend" aria-label="Leyenda de niveles"><span><span class="chip bajo">Bajo 1–5</span></span> <span><span class="chip medio">Medio 6–9</span></span> <span><span class="chip alto">Alto 10–16</span></span> <span><span class="chip critico">Crítico 17–25</span></span></div>
+    <div class="legend" aria-label="Leyenda de niveles"><span class="legend-label">Niveles:</span> <span><span class="chip bajo">Bajo 1–5</span></span> <span><span class="chip medio">Medio 6–9</span></span> <span><span class="chip alto">Alto 10–16</span></span> <span><span class="chip critico">Crítico 17–25</span></span></div>
   </section>
 
   <section class="card" aria-label="Priorización">
     <div class="card-header">
       <h2>Priorización automática (mayor riesgo primero)</h2>
+      <p class="note">Ordenamiento automático desde los riesgos inherentes más altos hacia los menores, junto con su estado residual y tratamiento.</p>
     </div>
     <div id="prio"></div>
   </section>
@@ -61,6 +64,7 @@
   <section class="card" aria-label="Estado de la entrega">
     <div class="card-header">
       <h2>Estado de la entrega y verificación</h2>
+      <p class="note">Control automático de completitud del proyecto previo a la emisión del documento técnico.</p>
     </div>
     <ul class="list" id="check"></ul>
   </section>

@@ -13,7 +13,7 @@
 <header id="top"></header>
 <main>
   <div class="page-header">
-    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 07 · VERIFICACIÓN TÉCNICA</div>
+    <div class="page-meta-badge"><span class="badge-dot" aria-hidden="true"></span> MÓDULO 07 · VERIFICACIÓN TÉCNICA</div>
     <h1 class="page-title">Verificación de Controles y Riesgo Residual</h1>
     <p class="page-desc">Pruebas empíricas de seguridad (nmap, curl, inspección de código), cálculo del riesgo residual verificado y contraste contra el umbral de aceptación.</p>
   </div>
@@ -28,7 +28,11 @@
   <section class="card" aria-label="Pruebas">
     <div class="card-header">
       <h2>1. Pruebas de verificación empírica</h2>
-      <p class="note">Registra cada prueba (escaneo de puertos, pruebas sobre la aplicación, revisión de la configuración de AWS). Cuando una prueba queda <b>Aprobada</b> debes indicar la evidencia y la probabilidad (P) e impacto (I) <b>residuales</b>: con ellos el sistema recalcula el riesgo residual. Una prueba «Fallida» no reduce el riesgo.</p>
+      <p class="note">Registra cada prueba (escaneo de puertos, pruebas sobre la aplicación, revisión de la configuración de AWS).</p>
+    </div>
+    <div class="info-callout">
+      <span class="callout-icon" aria-hidden="true">ℹ</span>
+      <p class="note">Cuando una prueba queda <b>Aprobada</b> debes indicar la evidencia y la probabilidad (P) e impacto (I) <b>residuales</b>: con ellos el sistema recalcula el riesgo residual. Una prueba «Fallida» no reduce el riesgo.</p>
     </div>
     <div id="crud"></div>
   </section>
@@ -36,6 +40,7 @@
   <section class="card" aria-label="Comparación">
     <div class="card-header">
       <h2>2. Riesgo residual vs. inherente vs. criterio de aceptación (≤ <span id="umbral"></span>)</h2>
+      <p class="note">Comparativa automática entre el riesgo inicial, el residual verificado y el umbral máximo aceptable definido en Alcance.</p>
     </div>
     <div id="comp"></div>
   </section>
@@ -43,8 +48,13 @@
   <section class="card" aria-label="Matrices de calor">
     <div class="card-header">
       <h2>3. Matrices de calor: inherente y residual</h2>
+      <p class="note">Desplazamiento visual de los riesgos tras la verificación técnica de los controles implementados.</p>
     </div>
-    <div class="cols2"><div><h3>Inherente</h3><div id="mInh"></div></div><div><h3>Residual</h3><div id="mRes"></div></div></div>
+    <div class="cols2">
+      <div class="subpanel"><h3>Inherente</h3><div id="mInh"></div></div>
+      <div class="subpanel"><h3>Residual</h3><div id="mRes"></div></div>
+    </div>
+    <div class="legend" aria-label="Leyenda de niveles"><span class="legend-label">Niveles:</span> <span class="chip bajo">Bajo 1–5</span> <span class="chip medio">Medio 6–9</span> <span class="chip alto">Alto 10–16</span> <span class="chip critico">Crítico 17–25</span></div>
   </section>
 </main>
 <script src="common.js"></script>

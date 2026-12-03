@@ -13,7 +13,7 @@
 <header id="top"></header>
 <main>
   <div class="page-header noprint">
-    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 09 · DOCUMENTACIÓN FORMAL</div>
+    <div class="page-meta-badge"><span class="badge-dot" aria-hidden="true"></span> MÓDULO 09 · DOCUMENTACIÓN FORMAL</div>
     <h1 class="page-title">Generación del Documento Técnico Oficial</h1>
     <p class="page-desc">Informe técnico integral generado automáticamente para entrega académica y defensa frente al docente evaluador.</p>
   </div>
@@ -21,11 +21,20 @@
   <section class="card noprint" aria-label="Generar documento">
     <div class="card-header">
       <h2>Documento técnico en PDF</h2>
-      <p class="note">El documento se arma automáticamente con los datos registrados en el sistema (secciones 0 a 9). Pulsa <b>Generar PDF</b> y en el diálogo elige «Guardar como PDF» como destino (recomendado: tamaño A4, activar «Gráficos de fondo» para conservar colores de estado).</p>
+      <p class="note">El documento se arma automáticamente con los datos registrados en el sistema (secciones 0 a 9).</p>
     </div>
-    <button class="primary" type="button" id="btnPdf">Generar PDF</button>
-    <h3>Revisión previa a la entrega</h3>
-    <ul class="list" id="check"></ul>
+    <div class="info-callout">
+      <span class="callout-icon" aria-hidden="true">ℹ</span>
+      <p class="note">Pulsa <b>Generar PDF</b> y en el diálogo elige «Guardar como PDF» como destino (recomendado: tamaño A4, activar «Gráficos de fondo» para conservar colores de estado).</p>
+    </div>
+    <div class="doc-actions">
+      <button class="primary" type="button" id="btnPdf">Generar PDF</button>
+      <span class="note">Vista previa lista para impresión técnica A4.</span>
+    </div>
+    <div class="checklist-panel">
+      <h3>Revisión previa a la entrega</h3>
+      <ul class="list" id="check"></ul>
+    </div>
   </section>
   <div class="rep" id="rep"></div>
 </main>

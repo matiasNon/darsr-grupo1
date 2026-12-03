@@ -13,7 +13,7 @@
 <header id="top"></header>
 <main>
   <div class="page-header">
-    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 01 · GOBERNANZA & ALCANCE</div>
+    <div class="page-meta-badge"><span class="badge-dot" aria-hidden="true"></span> MÓDULO 01 · GOBERNANZA Y ALCANCE</div>
     <h1 class="page-title">Alcance del SGSI y Criterio de Aceptación</h1>
     <p class="page-desc">Definición de parámetros del grupo de trabajo, alcance organizativo, objetivos de migración a la nube y umbral de riesgo aceptable.</p>
   </div>
@@ -37,13 +37,16 @@
   <section class="card" aria-label="Escala de evaluación">
     <div class="card-header">
       <h2>3. Escalas de evaluación (R = P × I)</h2>
+      <p class="note">Escala del 1 al 5 para probabilidad e impacto; el nivel de riesgo se calcula multiplicando ambos valores (rango de 1 a 25).</p>
     </div>
     <div class="cols2">
-      <div><h3>Probabilidad (P)</h3><ul class="list" id="escP"></ul></div>
-      <div><h3>Impacto (I)</h3><ul class="list" id="escI"></ul></div>
+      <div class="subpanel"><h3>Probabilidad (P)</h3><ul class="list" id="escP"></ul></div>
+      <div class="subpanel"><h3>Impacto (I)</h3><ul class="list" id="escI"></ul></div>
     </div>
-    <h3>Clasificación del riesgo</h3>
-    <div class="legend"><span class="chip bajo">Bajo 1–5 · Monitorear</span> <span class="chip medio">Medio 6–9 · Mejorar controles</span> <span class="chip alto">Alto 10–16 · Intervenir pronto</span> <span class="chip critico">Crítico 17–25 · Intervenir ya</span></div>
+    <div class="subpanel">
+      <h3>Clasificación del riesgo</h3>
+      <div class="legend" aria-label="Niveles de clasificación del riesgo"><span class="chip bajo">Bajo 1–5 · Monitorear</span> <span class="chip medio">Medio 6–9 · Mejorar controles</span> <span class="chip alto">Alto 10–16 · Intervenir pronto</span> <span class="chip critico">Crítico 17–25 · Intervenir ya</span></div>
+    </div>
   </section>
 </main>
 <script src="common.js"></script>

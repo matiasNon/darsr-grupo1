@@ -13,29 +13,43 @@
 <header id="top"></header>
 <main>
   <div class="page-header">
-    <div class="page-meta-badge"><span class="badge-dot"></span> MÓDULO 06 · IMPLEMENTACIÓN CLOUD</div>
+    <div class="page-meta-badge"><span class="badge-dot" aria-hidden="true"></span> MÓDULO 06 · IMPLEMENTACIÓN CLOUD</div>
     <h1 class="page-title">Plan de Migración a AWS y Arquitectura VPC</h1>
     <p class="page-desc">Fases de migración segura, diseño de red virtual privada (10.1.0.0/16), modelo de responsabilidad compartida y registro de evidencias técnicas.</p>
   </div>
+
+  <section class="card" aria-label="Resumen de la migración">
+    <div class="card-header">
+      <h2>Resumen de la migración</h2>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </section>
 
   <section class="card" aria-label="Avance">
     <div class="card-header">
       <h2>1. Plan de migración por etapas</h2>
       <p class="note">El avance general es el promedio de las etapas (una etapa «Completada» cuenta 100%). Registra las evidencias de cada etapa en la sección 4.</p>
     </div>
-    <div class="kpis" id="kpis"></div>
     <div id="etapas"></div>
   </section>
 
   <section class="card" aria-label="Arquitectura AWS">
     <div class="card-header">
       <h2>2. Arquitectura AWS (VPC 10.1.0.0/16)</h2>
-      <p class="note">Diseño de red en la región us-east-1 con segregación estricta entre subred pública (EC2 web con Security Group restringido) y subred privada (EC2 MariaDB sin IP pública, accesible únicamente desde sg-web).</p>
+      <p class="note">Diseño de red en la región configurada (por defecto us-east-1) con segregación estricta entre subred pública (EC2 web con Security Group restringido) y subred privada (EC2 MariaDB sin IP pública, accesible únicamente desde sg-web).</p>
     </div>
-    <div id="svg"></div>
-    <div id="fArq"></div>
-    <h3>Componentes de la arquitectura</h3>
-    <div id="comp"></div>
+    <div class="subpanel">
+      <h3>Diagrama de arquitectura VPC</h3>
+      <div id="svg"></div>
+    </div>
+    <div class="subpanel">
+      <h3>Parámetros de red de la VPC</h3>
+      <div id="fArq"></div>
+    </div>
+    <div class="subpanel">
+      <h3>Componentes de la arquitectura</h3>
+      <div id="comp"></div>
+    </div>
   </section>
 
   <section class="card" aria-label="Responsabilidad compartida">
@@ -49,7 +63,11 @@
   <section class="card" aria-label="Evidencias">
     <div class="card-header">
       <h2>4. Evidencias de la implementación</h2>
-      <p class="note">Identificadores de recursos (vpc-…, i-…, sg-…), reglas configuradas, comandos con su salida o el nombre del archivo de la captura. No pegues claves ni contraseñas.</p>
+      <p class="note">Identificadores de recursos (<code>vpc-…</code>, <code>i-…</code>, <code>sg-…</code>), reglas configuradas, comandos con su salida o el nombre del archivo de la captura.</p>
+    </div>
+    <div class="info-callout warn">
+      <span class="callout-icon" aria-hidden="true">⚠</span>
+      <p class="note"><b>No pegues claves ni contraseñas</b> en las evidencias ni en sus referencias.</p>
     </div>
     <div id="evid"></div>
   </section>
