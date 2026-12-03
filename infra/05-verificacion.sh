@@ -92,8 +92,13 @@ cmd "Avisos del presupuesto (sin mostrar el correo)" aws budgets describe-notifi
 BU=$(aws budgets describe-budgets --account-id "$ACCT" --query 'length(Budgets[?BudgetName==`darsr-g1-presupuesto`])' --output text 2>/dev/null)
 AV=$(aws budgets describe-subscribers-for-notification --account-id "$ACCT" --budget-name darsr-g$G-presupuesto --notification NotificationType=ACTUAL,ComparisonOperator=GREATER_THAN,Threshold=80,ThresholdType=PERCENTAGE --query 'length(Subscribers)' --output text 2>/dev/null)
 ROL=$(aws sts get-caller-identity --query Arn --output text | grep -c "assumed-role")
-nota "Presupuesto: $BU | suscriptores del aviso al 80 %: ${AV:-0} | acceso por rol federado temporal: $ROL"
-[ "$BU" = 1 ] && [ "${AV:-0}" -ge 1 ] && [ "$ROL" = 1 ]; res V-08 $? "Cuenta AWS Academy Learner Lab: la cuenta root la administra AWS Academy (el grupo no la usa) y el acceso es por rol federado con credenciales temporales de 4 h, sin claves de acceso permanentes. Presupuesto darsr-g1-presupuesto (10 USD/mes) en AWS Budgets con aviso por correo al 80 %. El Learner Lab no permite crear usuarios IAM ni activar MFA en root: se documentan como control compensatorio."
+ROLARN=$(aws sts get-caller-identity --query Arn --output text | sed -E 's#arn:aws:sts::([0-9]+):assumed-role/([^/]+)/.*#arn:aws:iam::\1:role/\2#')
+cmd "Resumen IAM de la cuenta (root con MFA, claves de acceso de root, usuarios IAM)" aws iam get-account-summary --query 'SummaryMap.[AccountMFAEnabled,AccountAccessKeysPresent,Users]' --output text
+cmd "¿Puede el rol del laboratorio crear usuarios IAM o activar MFA? (IAM Policy Simulator)" aws iam simulate-principal-policy --policy-source-arn "$ROLARN" --action-names iam:CreateUser iam:CreateVirtualMFADevice iam:EnableMFADevice iam:AttachUserPolicy --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output text
+NEG=$(aws iam simulate-principal-policy --policy-source-arn "$ROLARN" --action-names iam:CreateUser iam:CreateVirtualMFADevice iam:EnableMFADevice --query 'length(EvaluationResults[?EvalDecision!=`allowed`])' --output text 2>/dev/null)
+RK=$(aws iam get-account-summary --query 'SummaryMap.AccountAccessKeysPresent' --output text 2>/dev/null)
+nota "Presupuesto: $BU | suscriptores del aviso al 80 %: ${AV:-0} | acceso por rol federado temporal: $ROL | claves de acceso de root: ${RK:-?} | acciones IAM/MFA denegadas por la plataforma: ${NEG:-?}/3"
+[ "$BU" = 1 ] && [ "${AV:-0}" -ge 1 ] && [ "$ROL" = 1 ] && [ "${RK:-1}" = 0 ]; res V-08 $? "Cuenta AWS Academy Learner Lab: acceso por rol federado (voclabs) con credenciales temporales de 4 h; la cuenta root la administra AWS Academy, no tiene claves de acceso y el grupo no la usa. Presupuesto darsr-g1-presupuesto (10 USD/mes) con aviso por correo al 80 %. MFA en root y usuario IAM: no se pueden aplicar en Learner Lab; el simulador de políticas de IAM muestra que iam:CreateUser, iam:CreateVirtualMFADevice e iam:EnableMFADevice están denegados para el rol del laboratorio (${NEG:-?}/3 denegadas). Control compensatorio: identidad federada nominativa (la sesión queda a nombre del integrante), credenciales que expiran, sin claves permanentes y CloudTrail registra cada acción con el usuario. En una cuenta propia se activaría MFA en root y un usuario IAM de administración con MFA."
 
 titulo "V-09 · CloudTrail"
 cmd "Estado del trail" aws cloudtrail get-trail-status --name darsr-g$G-trail --query '{registrando:IsLogging,ultimaEntrega:LatestDeliveryTime}' --output text
@@ -124,7 +129,7 @@ titulo "V-11 · Credenciales en el código y en el repositorio"
 cmd "config.php en el servidor (sin clave)" S web "sudo grep -nE 'pass|user|host' /var/www/html/config.php"
 H1=$(S web 'p=$(sudo sed -n "s/^pass=//p" /etc/tienda/db.ini); { sudo grep -rlF "$p" /var/www/html; sudo grep -rl "Tienda2024" /var/www/html; } | wc -l')
 H2=$(git -C "$REPO" grep --untracked -nIE "$DB_PASS|$ADMIN_PASS|BEGIN [A-Z ]*PRIVATE KEY|aws_secret_access_key|ASIA[A-Z0-9]{16}|AKIA[A-Z0-9]{16}" -- . ':!*.log' ':!infra/05-verificacion.sh' | wc -l)
-H3=$(git -C "$REPO" log -p --all | grep -cE "$DB_PASS|$ADMIN_PASS|BEGIN [A-Z ]*PRIVATE KEY|aws_secret_access_key")
+H3=$(git -C "$REPO" log -p --all -- . ':!infra/05-verificacion.sh' | grep -cE "$DB_PASS|$ADMIN_PASS|BEGIN [A-Z ]*PRIVATE KEY|aws_secret_access_key")
 nota "Claves en /var/www/html: $H1 | coincidencias en el repositorio: $H2 | en el historial de git: $H3"
 [ "$H1" = 0 ] && [ "$H2" = 0 ] && [ "$H3" = 0 ]; res V-11 $? "config.php lee las credenciales de /etc/tienda/db.ini (fuera del sitio, 640 root:apache); ni el sitio ni el repositorio ni su historial contienen la clave de la BD, la del panel, claves privadas ni credenciales de AWS."
 

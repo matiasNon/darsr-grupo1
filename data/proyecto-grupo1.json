@@ -1045,8 +1045,8 @@
         "id": "EV-01",
         "etapa": "E-01",
         "tipo": "Comando y salida",
-        "descripcion": "Acceso a la cuenta por rol federado de AWS Academy (voclabs) con credenciales temporales de 4 h; sin uso de root ni claves de acceso permanentes.",
-        "referencia": "aws sts get-caller-identity · evidencias/verificacion.log (V-08)",
+        "descripcion": "Acceso a la cuenta por rol federado de AWS Academy (voclabs) con credenciales temporales de 4 h; root sin claves de acceso y sin uso por el grupo. El simulador de políticas de IAM muestra iam:CreateUser, iam:CreateVirtualMFADevice e iam:EnableMFADevice denegados para el rol: MFA en root y usuario IAM no son aplicables en Learner Lab (control compensatorio documentado).",
+        "referencia": "aws sts get-caller-identity · aws iam simulate-principal-policy · evidencias/verificacion.log (V-08)",
         "fecha": "2026-12-03"
       },
       {
@@ -1265,7 +1265,7 @@
         "prueba": "Verificar la seguridad de la cuenta: acceso sin root ni claves permanentes (MFA e IAM según el tipo de cuenta) y alerta de AWS Budgets",
         "herramienta": "AWS CLI (sts, budgets)",
         "resultado": "Aprobada",
-        "evidencia": "Cuenta AWS Academy Learner Lab: la cuenta root la administra AWS Academy (el grupo no la usa) y el acceso es por rol federado con credenciales temporales de 4 h, sin claves de acceso permanentes. Presupuesto darsr-g1-presupuesto (10 USD/mes) en AWS Budgets con aviso por correo al 80 %. El Learner Lab no permite crear usuarios IAM ni activar MFA en root: se documentan como control compensatorio.",
+        "evidencia": "Cuenta AWS Academy Learner Lab: acceso por rol federado (voclabs) con credenciales temporales de 4 h; la cuenta root la administra AWS Academy, no tiene claves de acceso y el grupo no la usa. Presupuesto darsr-g1-presupuesto (10 USD/mes) con aviso por correo al 80 %. MFA en root y usuario IAM: no se pueden aplicar en Learner Lab; el simulador de políticas de IAM muestra que iam:CreateUser, iam:CreateVirtualMFADevice e iam:EnableMFADevice están denegados para el rol del laboratorio (3/3 denegadas). Control compensatorio: identidad federada nominativa (la sesión queda a nombre del integrante), credenciales que expiran, sin claves permanentes y CloudTrail registra cada acción con el usuario. En una cuenta propia se activaría MFA en root y un usuario IAM de administración con MFA.",
         "pr": 1,
         "ir": 5
       },
@@ -1285,7 +1285,7 @@
         "prueba": "Validar volúmenes EBS cifrados y operatividad extremo a extremo (catálogo, carrito, pedido)",
         "herramienta": "Consola AWS / navegador",
         "resultado": "Aprobada",
-        "evidencia": "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° 8 registrado en darsr_g1 con su cliente y detalle, stock descontado (27 → 26) y pedido visible en el panel admin autenticado.",
+        "evidencia": "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° 10 registrado en darsr_g1 con su cliente y detalle, stock descontado (25 → 24) y pedido visible en el panel admin autenticado.",
         "pr": 2,
         "ir": 4
       },
