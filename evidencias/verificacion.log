@@ -1,0 +1,248 @@
+Verificación DARSR grupo 1 · 2026-12-03 16:04 -0300 · objetivo https://35.171.15.192
+
+===== V-20 · Recuento de datos migrados frente al script original =====
+$ SELECT COUNT(*) productos, clientes id<=6, pedidos id<=4 (datos del script)
+8	6	4	6
+V-20 → Aprobada
+
+===== V-01 · Inyección SQL en el buscador =====
+q=' → errores SQL visibles: 0 | q=zzz' OR 1=1 -- → productos devueltos: 0 (la tienda original devolvía 8) | UNION SELECT user() → usuario filtrado: 0
+V-01 → Aprobada
+
+===== V-02 · Privilegios del usuario de aplicación y conexión a MariaDB =====
+$ SHOW GRANTS (como tienda_app desde el servidor web)
+GRANT USAGE ON *.* TO `tienda_app`@`10.1.1.%` IDENTIFIED BY PASSWORD '<hash>'
+GRANT SELECT ON `darsr_g1`.* TO `tienda_app`@`10.1.1.%`
+GRANT INSERT ON `darsr_g1`.`pedidos` TO `tienda_app`@`10.1.1.%`
+GRANT INSERT ON `darsr_g1`.`detalle_pedido` TO `tienda_app`@`10.1.1.%`
+GRANT UPDATE (`stock`) ON `darsr_g1`.`productos` TO `tienda_app`@`10.1.1.%`
+GRANT INSERT ON `darsr_g1`.`clientes` TO `tienda_app`@`10.1.1.%`
+Leer mysql.user: ERROR 1142 (42000) at line 1: SELECT command denied to user 'tienda_app'@'10.1.1.10' for table `mysql`.`user`
+CREATE TABLE: ERROR 1142 (42000) at line 1: CREATE command denied to user 'tienda_app'@'10.1.1.10' for table `darsr_g1`.`x`
+DROP TABLE clientes: ERROR 1142 (42000) at line 1: DROP command denied to user 'tienda_app'@'10.1.1.10' for table `darsr_g1`.`clientes`
+$ Usuarios de MariaDB
+mariadb.sys@localhost
+mysql@localhost
+root@localhost
+tienda_app@10.1.1.%
+V-02 → Aprobada
+
+===== V-03 · Panel de administración =====
+Sin credenciales: 401 | clave incorrecta: 401 | usuario admin con su clave: 200
+V-03 → Aprobada
+
+===== V-04 · Respaldos expuestos =====
+/backup/config.php.bak: 404 | /backup/: 404 | /config.php.bak: 403 | /config.php devuelve 0 bytes
+V-04 → Aprobada
+
+===== V-05 · HTTPS =====
+$ curl -I http://EIP/
+HTTP/1.1 301 Moved Permanently
+Date: Thu, 03 Dec 2026 19:04:45 GMT
+Server: Apache
+Location: https://35.171.15.192/
+Content-Type: text/html; charset=iso-8859-1
+
+$ curl -kI https://EIP/ (cabeceras)
+HTTP/1.1 200 OK
+Date: Thu, 03 Dec 2026 19:04:45 GMT
+Server: Apache
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: PHPSESSID=3b79v4u8rg5tq3veio2ovh8gte; path=/; secure; HttpOnly; SameSite=Lax
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'
+Content-Type: text/html; charset=UTF-8
+
+$ nmap --script ssl-enum-ciphers -p 443 <IP elástica>
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-03 16:04 -0300
+Nmap scan report for ec2-35-171-15-192.compute-1.amazonaws.com (35.171.15.192)
+Host is up (0.14s latency).
+
+PORT    STATE SERVICE
+443/tcp open  https
+| ssl-enum-ciphers: 
+|   TLSv1.2: 
+|     ciphers: 
+|       TLS_DHE_RSA_WITH_AES_128_CBC_SHA (dh 2048) - A
+|       TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 (dh 2048) - A
+|       TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 (dh 2048) - A
+|       TLS_DHE_RSA_WITH_AES_256_CBC_SHA (dh 2048) - A
+|       TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 (dh 2048) - A
+|       TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 (dh 2048) - A
+|       TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (dh 2048) - A
+|       TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA (secp256r1) - A
+|       TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 (secp256r1) - A
+|       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (secp256r1) - A
+|       TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA (secp256r1) - A
+|       TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 (secp256r1) - A
+|       TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (secp256r1) - A
+|       TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (secp256r1) - A
+|       TLS_RSA_WITH_AES_128_CBC_SHA (rsa 2048) - A
+|       TLS_RSA_WITH_AES_128_CBC_SHA256 (rsa 2048) - A
+|       TLS_RSA_WITH_AES_128_GCM_SHA256 (rsa 2048) - A
+|       TLS_RSA_WITH_AES_256_CBC_SHA (rsa 2048) - A
+|       TLS_RSA_WITH_AES_256_CBC_SHA256 (rsa 2048) - A
+|       TLS_RSA_WITH_AES_256_GCM_SHA384 (rsa 2048) - A
+|     compressors: 
+|       NULL
+|     cipher preference: client
+|   TLSv1.3: 
+|     ciphers: 
+|       TLS_AKE_WITH_AES_128_CCM_SHA256 (secp256r1) - A
+|       TLS_AKE_WITH_AES_128_GCM_SHA256 (secp256r1) - A
+|       TLS_AKE_WITH_AES_256_GCM_SHA384 (secp256r1) - A
+|       TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 (secp256r1) - A
+|     cipher preference: client
+|_  least strength: A
+
+Nmap done: 1 IP address (1 host up) scanned in 8.34 seconds
+HTTP → 301 https://35.171.15.192/index.php | HSTS: 1 | versiones TLS aceptadas: TLSv1.2 TLSv1.3 
+V-05 → Aprobada
+
+===== V-06 · Base de datos desde Internet =====
+$ IP pública de la instancia de BD
+10.1.2.10	None
+$ nmap -sT -Pn -p 22,3306,33060 <IP elástica> (desde Internet)
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-03 16:05 -0300
+Nmap scan report for ec2-35-171-15-192.compute-1.amazonaws.com (35.171.15.192)
+Host is up (0.14s latency).
+
+PORT      STATE    SERVICE
+22/tcp    open     ssh
+3306/tcp  filtered mysql
+33060/tcp filtered mysqlx
+
+Nmap done: 1 IP address (1 host up) scanned in 2.39 seconds
+V-06 → Aprobada
+
+===== V-07 · Superficie del servidor web =====
+$ nmap -sT -Pn --open -p 1-1024,3306,8080,8443 <IP elástica>
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-03 16:05 -0300
+Nmap scan report for ec2-35-171-15-192.compute-1.amazonaws.com (35.171.15.192)
+Host is up (0.14s latency).
+Not shown: 1024 filtered tcp ports (no-response)
+Some closed ports may be reported as filtered due to --defeat-rst-ratelimit
+PORT    STATE SERVICE
+22/tcp  open  ssh
+80/tcp  open  http
+443/tcp open  https
+
+Nmap done: 1 IP address (1 host up) scanned in 9.84 seconds
+Puertos abiertos vistos desde la IP de administración: 22 80 443 | SSH permitido solo desde: IP-ADMIN/32 | sshd: permitrootlogin no passwordauthentication no 
+V-07 → Aprobada
+
+===== V-08 · Cuenta AWS =====
+$ Identidad usada en la migración
+arn:aws:sts::<cuenta>:assumed-role/voclabs/user4897339=Matias_Nonque
+$ Presupuesto
+darsr-g1-presupuesto	10.0	USD	MONTHLY
+$ Avisos del presupuesto (sin mostrar el correo)
+ACTUAL	GREATER_THAN	80.0
+Presupuesto: 1 | suscriptores del aviso al 80 %: 1 | acceso por rol federado temporal: 1
+V-08 → Aprobada
+
+===== V-09 · CloudTrail =====
+$ Estado del trail
+True	2026-12-03T16:04:47.805000-03:00
+$ Eventos de CloudTrail sobre sg-db (creación y reglas)
+2026-12-02T16:53:53-03:00	RunInstances	user4897339=Matias_Nonque
+2026-12-02T16:53:01-03:00	AuthorizeSecurityGroupIngress	user4897339=Matias_Nonque
+2026-12-02T16:52:58-03:00	CreateTags	user4897339=Matias_Nonque
+2026-12-02T16:52:55-03:00	CreateSecurityGroup	user4897339=Matias_Nonque
+$ Eventos de CloudTrail sobre la instancia web
+2026-12-03T15:37:09-03:00	StartInstances	exec6930416
+2026-12-02T20:15:33-03:00	StopInstances	exec6930416
+2026-12-02T16:54:01-03:00	AssociateAddress	user4897339=Matias_Nonque
+2026-12-02T16:53:50-03:00	RunInstances	user4897339=Matias_Nonque
+Trail registrando: True | eventos sobre sg-db: 4 | archivos de registro entregados al bucket: 17
+V-09 → Aprobada
+
+===== V-10 · Cifrado en reposo y operatividad extremo a extremo =====
+$ Volúmenes EBS
+vol-0c60a271cbf5a631e	i-050ca963ed675c9e5	10	True
+vol-04ab00fd019a4e351	i-0fca9748a9e8dd0f5	10	True
+Volúmenes cifrados: 2 de 2 | catálogo: 8 productos | carrito: 1 | pedido registrado: N° 8 | visible en admin: 4 | stock del producto 2: 27 → 26
+V-10 → Aprobada
+
+===== V-11 · Credenciales en el código y en el repositorio =====
+$ config.php en el servidor (sin clave)
+8:$db = @new mysqli($cfg['host'], $cfg['user'], $cfg['pass'], $cfg['name']);
+Claves en /var/www/html: 0 | coincidencias en el repositorio: 0 | en el historial de git: 0
+V-11 → Aprobada
+
+===== V-12 · Segmentación entre web y BD =====
+$ Puertos de la BD vistos desde el servidor web
+21 cerrado/filtrado
+22 abierto
+80 cerrado/filtrado
+443 cerrado/filtrado
+445 cerrado/filtrado
+3306 abierto
+8080 cerrado/filtrado
+$ MariaDB escucha en
+10.1.2.10:3306
+Abiertos desde la web: 22 3306 | sg-db: 22,sg-02ff0503906242b24, 3306,sg-02ff0503906242b24,
+V-12 → Aprobada
+
+===== V-13 · Sesión y CSRF =====
+$ Set-Cookie
+Set-Cookie: PHPSESSID=678o202gteq7854fvbvk65dpeo; path=/; secure; HttpOnly; SameSite=Lax
+POST carrito sin token: 400 | con token falso: 400
+V-13 → Aprobada
+
+===== V-14 · Mensajes de error =====
+Con la BD detenida: HTTP 503 · cuerpo: Servicio no disponible. | BD de nuevo arriba: 200
+V-14 → Aprobada
+
+===== V-15 · Registros =====
+$ Últimos accesos en Apache (tienda_access.log)
+IP-ADMIN - - [03/Dec/2026:19:07:02 +0000] "POST /carrito.php HTTP/1.1" 400 20 "-" "curl/8.19.0"
+IP-ADMIN - - [03/Dec/2026:19:07:06 +0000] "GET / HTTP/1.1" 503 23 "-" "curl/8.19.0"
+IP-ADMIN - - [03/Dec/2026:19:07:12 +0000] "GET / HTTP/1.1" 200 4724 "-" "curl/8.19.0"
+$ Error registrado en el servidor durante V-14
+[03-Dec-2026 19:00:30 UTC] tienda: error de conexion a la BD: Connection refused
+[03-Dec-2026 19:07:06 UTC] tienda: error de conexion a la BD: Connection refused
+$ Accesos SSH (journal)
+Dec 03 18:39:26 ip-10-1-1-10.ec2.internal sshd-session[1992]: Accepted publickey for ec2-user from IP-ADMIN port 56094 ssh2: ED25519 SHA256:aYacxvNo4cp6dfB3nJ9BLeivwZWJKeEYz+HJeY2FQHI
+Dec 03 18:39:40 ip-10-1-1-10.ec2.internal sshd-session[2031]: Accepted publickey for ec2-user from IP-ADMIN port 53663 ssh2: ED25519 SHA256:aYacxvNo4cp6dfB3nJ9BLeivwZWJKeEYz+HJeY2FQHI
+Dec 03 18:39:42 ip-10-1-1-10.ec2.internal sshd-session[2064]: Accepted publickey for ec2-user from IP-ADMIN port 53664 ssh2: ED25519 SHA256:aYacxvNo4cp6dfB3nJ9BLeivwZWJKeEYz+HJeY2FQHI
+Peticiones a admin.php registradas: 19 | accesos SSH registrados: 149 | CloudTrail: True
+V-15 → Aprobada
+
+===== V-16 · Respaldo y restauración =====
+$ mysqldump y restauración en una base de prueba
+original	10	8
+restaurada	10	8
+Snapshot snap-0b5c245e8c950b5c0 del volumen vol-0c60a271cbf5a631e (cifrado: True) | restauración coincide: 1
+V-16 → Aprobada
+
+===== V-17 · Costos =====
+$ Tipos de instancia
+darsr-g1-db	t3.micro
+darsr-g1-web	t3.micro
+Instancias: t3.micro t3.micro | EBS total: 20 GB | NAT Gateway: 0 | presupuesto: 1
+V-17 → Aprobada
+
+===== V-18 · Traspaso seguro =====
+$ Archivos SQL o de credenciales temporales en los servidores
+fin
+Archivos sobrantes: 0 | claves en el repositorio: 0
+V-18 → Aprobada
+
+===== V-19 · Security Groups =====
+$ sg-web
+80	0.0.0.0/0
+22	IP-ADMIN/32
+443	0.0.0.0/0
+$ sg-db
+22	sg-02ff0503906242b24
+3306	sg-02ff0503906242b24
+Reglas 22/3306 abiertas a 0.0.0.0/0: 0
+V-19 → Aprobada
+
+Resumen: 20 aprobadas de 20

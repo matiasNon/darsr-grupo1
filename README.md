@@ -1,15 +1,16 @@
 # DARSR · Sistema de gestión de la migración segura a AWS
 
-Evaluación 3+4 de **Diseño de Arquitectura de Redes Seguras** (INAC AP La Serena, docente Daniel Ruz Moreno).
+Evaluación 3+4 de **Diseño de Arquitectura de Redes Seguras** (INACAP La Serena, docente Daniel Ruz Moreno).
 Aplicación web estática (HTML + JavaScript sin dependencias) que reemplaza al informe tradicional: se ingresan los datos de la infraestructura on premise de **TecnoNorte** (topología, tienda web y base de datos) y el sistema gestiona el alcance, el inventario, los riesgos, los controles, el plan de migración a AWS, la verificación y la política de seguridad, y genera el documento técnico en PDF.
 
 | | |
 |---|---|
-| Grupo | **N** (se define en el módulo *Alcance*; actualiza todos los identificadores) |
+| Grupo | **1** (se define en el módulo *Alcance*; actualiza todos los identificadores) |
 | Integrantes | Matias Nonque, Diego Barraza, Sergio Cubelli |
 | Sistema | `https://darsr-grupo1.pages.dev` |
 | Repositorio | `https://github.com/matiasNon/darsr-grupo1` |
 | Datos del proyecto | [`data/proyecto-grupo1.json`](data/proyecto-grupo1.json) |
+| Tienda migrada a AWS | `https://35.171.15.192/` (certificado autofirmado; disponible mientras el AWS Academy Learner Lab está iniciado) |
 
 ## Módulos
 
@@ -35,9 +36,26 @@ El sistema parte con los datos de las especificaciones técnicas y del código e
 - 12 activos de la infraestructura on premise (DMZ, LAN de usuarios, LAN de servidores).
 - 16 falencias con evidencia (por ejemplo, inyección SQL en `web/index.php:3`, usuario de BD con `ALL PRIVILEGES` desde `%`, `admin.php` sin autenticación, `backup/config.php.bak` publicado, HTTP sin cifrado, BD en la DMZ).
 - 20 riesgos `R-G1-XX`: 14 de la infraestructura on premise y 6 propios de la migración, cada uno con la fuente de datos que justifica P e I, tratamiento y controles del Anexo A.
-- Plan de migración en 8 etapas, arquitectura AWS (VPC `10.1.0.0/16`, subred pública `10.1.1.0/24`, subred privada `10.1.2.0/24`), responsabilidad compartida, 20 pruebas de verificación pendientes (una o más por riesgo) y política general más dos específicas.
+- Plan de migración en 8 etapas, arquitectura AWS (VPC `10.1.0.0/16`, subred pública `10.1.1.0/24`, subred privada `10.1.2.0/24`), responsabilidad compartida, 20 pruebas de verificación (una o más por riesgo) y política general más dos específicas.
+- Resultado de la migración real a AWS: 8 etapas completadas, 18 evidencias, 20 pruebas aprobadas y ningún riesgo residual sobre el criterio de aceptación (ver la sección siguiente).
 
 **No se almacenan contraseñas** en el sistema ni en el JSON (ni las credenciales por defecto de la infraestructura ni la clave de la base de datos del repositorio de la tienda): las evidencias las describen sin reproducir su valor.
+
+## Migración a AWS (`infra/`)
+
+La migración se ejecutó en una cuenta **AWS Academy Learner Lab** (región `us-east-1`) con scripts de AWS CLI y SSH que se pueden repetir:
+
+| Script | Etapa | Qué hace |
+|---|---|---|
+| `infra/01-red.sh` | E-02, E-03 | VPC `10.1.0.0/16`, subred pública `10.1.1.0/24`, subred privada `10.1.2.0/24`, Internet Gateway, tablas de rutas, endpoint S3 (la subred privada no tiene salida a Internet ni NAT) y Security Groups `sg-web` y `sg-db`. |
+| `infra/02-servidores.sh` | E-04 | Dos EC2 `t3.micro` con Amazon Linux 2023, EBS gp3 cifrado, IMDSv2 obligatorio, clave SSH ed25519 e IP elástica solo para el servidor web. |
+| `infra/03-despliegue.sh` | E-05, E-06 | MariaDB 10.11 en la subred privada, restauración de `darsr_g1`, usuario `tienda_app` con privilegios mínimos, respaldo diario; Apache + PHP 8.3 con HTTPS, HSTS y cabeceras, tienda corregida (`infra/tienda/`), credenciales fuera del código, panel admin con usuario y clave y SSH sin root ni contraseña. |
+| `infra/04-registro.sh` | E-01, E-07 | CloudTrail multirregión con validación de integridad en un bucket S3 privado y cifrado, y presupuesto de AWS Budgets con aviso al 80 %. |
+| `infra/05-verificacion.sh` | E-08 | Ejecuta las 20 pruebas (nmap desde Internet, curl, AWS CLI y comandos en los servidores) y escribe `evidencias/verificacion.log` y `evidencias/resultados.tsv`. |
+
+Las claves (BD, panel admin, llave SSH) se generan en el momento y quedan **fuera del repositorio**; en el registro de pruebas se ocultan la IP de administración, el número de cuenta y los hashes. Las capturas de la tienda están en `evidencias/`.
+
+En AWS Academy la cuenta root la administra AWS Academy y no se pueden crear usuarios IAM ni activar MFA en root: el acceso es por un rol federado con credenciales temporales y eso se documenta como control compensatorio (etapa E-01, riesgo R-G1-16). Las instancias se detienen al cerrar la sesión del laboratorio; la IP elástica se mantiene.
 
 ## Modificaciones respecto de la versión de la actividad práctica
 
