@@ -41,6 +41,7 @@
 </main>
 <script src="common.js"></script>
 <script src="proyecto.js"></script>
+<script src="diagrama-aws.js"></script>
 <script>
 (function () {
   var $ = RA.$, el = RA.el, d = P.d(), m = d.meta, s = P.stats();
@@ -66,9 +67,10 @@
    [s.aplicados + "/" + s.controles, "Controles aplicados"], [s.avance + "%", "Avance de la migración"], [s.pruebasOk + "/" + s.pruebas, "Pruebas aprobadas"],
    [s.sobre, "Riesgos sobre el criterio de aceptación", s.sobre ? "k-alto" : "k-bajo"]].forEach(function (x) { k.appendChild(P.kpi(x[0], x[1], x[2])); });
   var sumI = d.riesgos.reduce(function (a, r) { return a + P.inh(r).r; }, 0), sumR = d.riesgos.reduce(function (a, r) { return a + P.resid(r).r; }, 0);
+  var dist = el("div"); s1.appendChild(dist); P.distribucion(dist);
   var ul = el("ul", "list"); s1.appendChild(ul);
   ["Riesgo inherente: " + s.inh.critico + " críticos, " + s.inh.alto + " altos, " + s.inh.medio + " medios y " + s.inh.bajo + " bajos (suma " + sumI + " puntos).",
-   "Riesgo residual verificado: " + s.res.critico + " críticos, " + s.res.alto + " altos, " + s.res.medio + " medios y " + s.res.bajo + " bajos (suma " + sumR + " puntos); " + s.verificados + " de " + s.riesgos + " riesgos verificados.",
+   "Riesgo residual verificado: " + s.res.critico + " críticos, " + s.res.alto + " altos, " + s.res.medio + " medios y " + s.res.bajo + " bajos (suma " + sumR + " puntos, reducción del " + P.reduccion().pct + " %); " + s.verificados + " de " + s.riesgos + " riesgos verificados.",
    "Migración a AWS: " + s.avance + "% de avance en " + d.migracion.etapas.length + " etapas y " + d.migracion.evidencias.length + " evidencias registradas.",
    "Criterio de aceptación: riesgo residual ≤ " + P.umbral() + "; riesgos sobre el criterio: " + s.sobre + "."].forEach(function (t) { ul.appendChild(el("li", "", t)); });
 
@@ -105,10 +107,15 @@
   /* 7. Migración */
   var s7 = sec("7. Plan de migración, arquitectura AWS, responsabilidad compartida y evidencias"), a = d.migracion.arq;
   h3(s7, "Plan de migración por etapas (avance " + s.avance + "%)");
-  tabla(s7, [C("ID", function (r) { return r.id; }), C("Etapa", function (r) { return r.nombre + ": " + r.descripcion; }), C("Responsable", function (r) { return r.responsable; }), C("Estado", function (r) { return r.estado; }),
+  tabla(s7, [C("ID", function (r) { return r.id; }), C("Etapa", function (r) { return r.nombre + ": " + r.descripcion; }), C("Riesgos", function (r) { return (r.riesgos || []).join(", ") || "—"; }), C("Responsable", function (r) { return r.responsable; }), C("Estado", function (r) { return r.estado; }),
     C("Avance", function (r) { return (r.estado === "Completada" ? 100 : (+r.avance || 0)) + "%"; }, "num")], d.migracion.etapas, "Sin etapas.");
   h3(s7, "Arquitectura AWS"); var t7 = el("div"); s7.appendChild(t7); P.topoAws(t7); p(s7, "Región " + a.region + " · VPC " + a.vpc + " · Subred pública " + a.subredPublica + " · Subred privada " + a.subredPrivada); p(s7, a.descripcion);
   tabla(s7, [C("ID", function (r) { return r.id; }), C("Componente", function (r) { return r.componente; }), C("Detalle", function (r) { return r.detalle; }), C("Ubicación", function (r) { return r.ubicacion; })], d.migracion.componentes, "Sin componentes.");
+  var dgN = d.migracion.diagrama.nodos, nomN = function (id) { var x = dgN.filter(function (n) { return n.id === id; })[0]; return x ? x.nombre : id; };
+  if (d.migracion.diagrama.enlaces.length) {
+    h3(s7, "Flujos permitidos en la arquitectura");
+    tabla(s7, [C("ID", function (r) { return r.id; }), C("Desde", function (r) { return nomN(r.de); }), C("Hacia", function (r) { return nomN(r.a); }), C("Puertos", function (r) { return r.etiqueta || "—"; }), C("Tipo", function (r) { return r.tipo; })], d.migracion.diagrama.enlaces, "Sin flujos.");
+  }
   h3(s7, "Responsabilidad compartida");
   tabla(s7, [C("Componente", function (r) { return r.componente; }), C("AWS", function (r) { return r.aws; }), C("Grupo (cliente)", function (r) { return r.grupo; })], d.migracion.responsabilidad, "Sin filas.");
   h3(s7, "Evidencias de la implementación");
@@ -129,7 +136,7 @@
   /* 8. Verificación */
   var s8 = sec("8. Verificación: resultados de pruebas y riesgo residual");
   h3(s8, "Resultados de las pruebas");
-  tabla(s8, [C("ID", function (r) { return r.id; }), C("Riesgo", function (r) { return r.riesgo; }), C("Prueba", function (r) { return r.prueba + (r.herramienta ? " (" + r.herramienta + ")" : ""); }), C("Resultado", function (r) { return r.resultado; }),
+  tabla(s8, [C("ID", function (r) { return r.id; }), C("Riesgo", function (r) { return r.riesgo; }), C("Prueba", function (r) { return r.prueba + (r.herramienta ? " (" + r.herramienta + ")" : ""); }), C("Esperado", function (r) { return r.esperado || "—"; }), C("Resultado", function (r) { return r.resultado; }),
     C("Evidencia", function (r) { return r.evidencia || "—"; })], d.verificacion.pruebas, "Sin pruebas.");
   h3(s8, "Matrices de calor: inherente y residual");
   var g = el("div", "grid2"), b1 = el("div"), b2 = el("div"); b1.appendChild(el("h3", "", "Inherente")); b2.appendChild(el("h3", "", "Residual verificado")); g.appendChild(b1); g.appendChild(b2); s8.appendChild(g);
@@ -141,7 +148,7 @@
   /* 9. Política */
   var s9 = sec("9. Política de seguridad de la información y políticas específicas"), pg = d.politica.general;
   [["Objetivo", pg.objetivo], ["Alcance", pg.alcance], ["Roles y responsabilidades", pg.roles], ["Marco normativo", pg.marco], ["Lineamientos", pg.lineamientos], ["Sanciones", pg.sanciones], ["Ciclo de revisión", pg.revision]].forEach(function (x) { h3(s9, x[0]); p(s9, x[1]); });
-  d.politica.especificas.forEach(function (x) { h3(s9, x.id + " · " + x.titulo + " (" + x.ambito + ")"); p(s9, x.texto); p(s9, "Riesgos que mitiga: " + x.riesgos.join(", "), "note"); });
+  d.politica.especificas.forEach(function (x) { h3(s9, x.id + " · " + x.titulo + " (" + x.ambito + ")"); p(s9, x.texto); var tz = P.trazaPolitica(x); p(s9, "Riesgos que mitiga: " + x.riesgos.join(", ") + " · Controles ISO asociados: " + (tz.controles.join(", ") || "—") + " · Verificación: " + tz.aprobadas + " de " + tz.pruebas + " pruebas aprobadas", "note"); });
 
   /* Revisión previa */
   var ck = $("check");
@@ -154,5 +161,6 @@
   });
 })();
 </script>
+<script src="asistente.js"></script>
 </body>
 </html>

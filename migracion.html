@@ -37,11 +37,32 @@
   <section class="card" aria-label="Arquitectura AWS">
     <div class="card-header">
       <h2>2. Arquitectura AWS (VPC 10.1.0.0/16)</h2>
-      <p class="note">Diseño de red en la región configurada (por defecto us-east-1) con segregación estricta entre subred pública (EC2 web con Security Group restringido) y subred privada (EC2 MariaDB sin IP pública, accesible únicamente desde sg-web).</p>
+      <p class="note">Diseño de red en la región configurada (por defecto us-east-1) con segregación estricta entre subred pública (EC2 web con Security Group restringido) y subred privada (EC2 MariaDB sin IP pública, accesible únicamente desde sg-web). El diagrama se dibuja con los contenedores, elementos y flujos de las tablas de esta sección.</p>
     </div>
     <div class="subpanel">
-      <h3>Diagrama de arquitectura VPC</h3>
+      <h3>Diagrama de arquitectura</h3>
+      <div class="topo-tools"><span class="note">Arrastra un elemento, o el título de un contenedor para moverlo completo (también con las flechas del teclado). La posición se guarda en el proyecto.</span>
+        <button type="button" id="awsReset">Restablecer posiciones</button> <button type="button" id="awsSvg">Descargar SVG</button> <button type="button" id="awsPng">Descargar PNG</button></div>
       <div id="svg"></div>
+    </div>
+    <div class="subpanel">
+      <h3>Generar el diagrama desde la cuenta de AWS</h3>
+      <p class="note">Con las credenciales del laboratorio en la terminal, ejecuta <code>OUT=inventario.json ./infra/06-inventario.sh</code> (solo lectura) y carga aquí el archivo: el sistema arma la VPC, las subredes, las instancias y los flujos que permiten los Security Groups. El archivo no lleva claves, el n.º de cuenta ni la IP de administración. Reemplaza el diagrama actual.</p>
+      <div class="topo-tools"><button type="button" class="primary small" id="awsCargar">Cargar inventario de AWS (JSON)</button></div>
+      <div id="awsAvisos" aria-live="polite"></div>
+    </div>
+    <div class="subpanel">
+      <h3>Contenedores del diagrama (cuenta, región, VPC, subredes)</h3>
+      <div id="dgGrupos"></div>
+    </div>
+    <div class="subpanel">
+      <h3>Elementos del diagrama (servicios y equipos)</h3>
+      <div id="dgNodos"></div>
+    </div>
+    <div class="subpanel">
+      <h3>Flujos permitidos</h3>
+      <p class="note">Cada fila es una flecha del diagrama: línea continua para el tráfico de la aplicación, discontinua para la administración y punteada para registros y servicios de AWS.</p>
+      <div id="dgFlujos"></div>
     </div>
     <div class="subpanel">
       <h3>Parámetros de red de la VPC</h3>
@@ -75,6 +96,7 @@
 </main>
 <script src="common.js"></script>
 <script src="proyecto.js"></script>
+<script src="diagrama-aws.js"></script>
 <script>
 (function () {
   var $ = RA.$, el = RA.el;
@@ -85,22 +107,98 @@
     P.ESTADOS.forEach(function (s) { k.appendChild(P.kpi(e.filter(function (x) { return x.estado === s; }).length, s)); });
     k.appendChild(P.kpi(P.d().migracion.evidencias.length, "Evidencias registradas"));
   }
-  function diagrama() { P.topoAws($("svg")); }
+  function diagrama() { P.topoAws($("svg"), true); }
   kpis(); diagrama();
+
+  /* Diagrama AWS: contenedores, elementos y flujos */
+  var tGrupos, tNodos, tFlujos;
+  function dg() { return P.d().migracion.diagrama; }
+  function rotulo(lista, id, vacio) { var x = lista.filter(function (r) { return r.id === id; })[0]; return x ? x.id + " · " + x.nombre : vacio; }
+  function opcGrupos() { return [{ v: "", l: "— Fuera de AWS —" }].concat(dg().grupos.map(function (g) { return { v: g.id, l: g.id + " · " + g.nombre }; })); }
+  function opcNodos() { return dg().nodos.map(function (n) { return { v: n.id, l: n.id + " · " + n.nombre }; }); }
+  function redibujar() { diagrama(); tGrupos.render(); tNodos.render(); tFlujos.render(); }
+  tGrupos = RA.crud({ mount: $("dgGrupos"), prefix: "G", agregar: "＋ Agregar contenedor", vacio: "Sin contenedores.",
+    fields: [
+      { k: "tipo", label: "Tipo", type: "select", options: P.AWS_GRUPOS }, { k: "nombre", label: "Nombre visible", req: true, placeholder: "VPC 10.1.0.0/16", maxlength: 80 },
+      { k: "detalle", label: "Detalle (identificador, zona, ruta…)", maxlength: 200 }, { k: "dentro", label: "Dentro de", type: "select", options: opcGrupos }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Tipo", f: function (r) { return r.tipo; } }, { h: "Nombre", f: function (r) { return r.nombre; } },
+      { h: "Detalle", f: function (r) { return r.detalle || "—"; } }, { h: "Dentro de", f: function (r) { return rotulo(dg().grupos, r.dentro, "Fuera de AWS"); } }
+    ],
+    validar: function (row, lista, editando) {
+      var q = row.dentro, k = 0;
+      while (editando && q && k++ < 50) { if (q === editando) return "Un contenedor no puede quedar dentro de sí mismo ni de uno que ya contiene."; q = (lista.filter(function (g) { return g.id === q; })[0] || {}).dentro; }
+    },
+    get: function () { return dg().grupos; }, set: function (l) { var ant = dg().grupos; dg().grupos = l; P.awsDepurar(ant); }, onChange: function () { diagrama(); tNodos.render(); tFlujos.render(); }
+  });
+  tNodos = RA.crud({ mount: $("dgNodos"), prefix: "N", agregar: "＋ Agregar elemento", vacio: "Sin elementos: el diagrama mostrará solo los contenedores.",
+    fields: [
+      { k: "tipo", label: "Tipo (define el icono y el color)", type: "select", options: P.AWS_TIPOS }, { k: "nombre", label: "Nombre visible", req: true, placeholder: "EC2 servidor web", maxlength: 80 },
+      { k: "detalle", label: "Detalle: separa los datos con « · » (IP, Security Group, cifrado…)", maxlength: 300 }, { k: "dentro", label: "Dentro de", type: "select", options: opcGrupos }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Tipo", f: function (r) { return r.tipo; } }, { h: "Nombre", f: function (r) { return r.nombre; } },
+      { h: "Detalle", f: function (r) { return r.detalle || "—"; } }, { h: "Dentro de", f: function (r) { return rotulo(dg().grupos, r.dentro, "Fuera de AWS"); } }
+    ],
+    validar: function (row) { if (/(pass|clave|contrase|secret|AKIA|ASIA)[^\s]*\s*[:=]/i.test(row.nombre + " " + row.detalle)) return "No registres claves ni credenciales en el diagrama."; },
+    get: function () { return dg().nodos; }, set: function (l) { dg().nodos = l; P.awsDepurar(); }, onChange: function () { diagrama(); tFlujos.render(); }
+  });
+  tFlujos = RA.crud({ mount: $("dgFlujos"), prefix: "F", agregar: "＋ Agregar flujo", vacio: "Sin flujos: el diagrama mostrará los elementos sin flechas.",
+    fields: [
+      { k: "de", label: "Desde", type: "select", options: opcNodos, req: true }, { k: "a", label: "Hacia", type: "select", options: opcNodos, req: true },
+      { k: "etiqueta", label: "Puertos o descripción", placeholder: "80, 443", maxlength: 40 }, { k: "tipo", label: "Tipo de flujo", type: "select", options: P.AWS_FLUJOS }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } }, { h: "Desde", f: function (r) { return rotulo(dg().nodos, r.de, r.de); } }, { h: "Hacia", f: function (r) { return rotulo(dg().nodos, r.a, r.a); } },
+      { h: "Puertos", f: function (r) { return r.etiqueta || "—"; } }, { h: "Tipo", f: function (r) { return r.tipo; } }
+    ],
+    validar: function (row) { return row.de === row.a ? "Un flujo debe unir dos elementos distintos." : ""; },
+    get: function () { return dg().enlaces; }, set: function (l) { dg().enlaces = l; P.guardar(); }, onChange: diagrama
+  });
+  $("awsReset").addEventListener("click", function () { P.awsRestablecer(); diagrama(); });
+  $("awsSvg").addEventListener("click", function () { P.awsDescargar($("svg"), "svg"); });
+  $("awsPng").addEventListener("click", function () { P.awsDescargar($("svg"), "png"); });
+  var fInv = el("input"); fInv.type = "file"; fInv.accept = ".json,application/json"; fInv.hidden = true; document.body.appendChild(fInv);
+  $("awsCargar").addEventListener("click", function () { fInv.value = ""; fInv.click(); });
+  fInv.addEventListener("change", function () {
+    var f = fInv.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var r, av = $("awsAvisos"); av.textContent = "";
+      try { r = P.awsDesdeInventario(JSON.parse(rd.result)); } catch (e) { window.alert("No se pudo leer el inventario: " + e.message); return; }
+      var n = r.diagrama;
+      if (!window.confirm("El inventario tiene " + n.grupos.length + " contenedores, " + n.nodos.length + " elementos y " + n.enlaces.length + " flujos.\n¿Reemplazar el diagrama actual?")) return;
+      P.d().migracion.diagrama = n; P.awsRestablecer(); redibujar();
+      var caja = el("div", "info-callout" + (r.avisos.length ? " warn" : "")), ul = el("ul", "list");
+      caja.appendChild(el("span", "callout-icon", r.avisos.length ? "⚠" : "✓")); caja.lastChild.setAttribute("aria-hidden", "true");
+      var cuerpo = el("div"); cuerpo.appendChild(el("p", "note", "Diagrama generado desde el inventario" + (r.avisos.length ? ". Reglas que conviene revisar:" : ": no se encontraron reglas abiertas de más.")));
+      r.avisos.forEach(function (t) { ul.appendChild(el("li", "", t)); }); if (r.avisos.length) cuerpo.appendChild(ul);
+      caja.appendChild(cuerpo); av.appendChild(caja);
+    };
+    rd.readAsText(f);
+  });
   RA.crud({ mount: $("etapas"), prefix: "E", agregar: "＋ Agregar etapa", vacio: "Sin etapas.",
     fields: [
       { k: "nombre", label: "Etapa", req: true }, { k: "responsable", label: "Responsable" },
       { k: "estado", label: "Estado", type: "select", options: P.ESTADOS }, { k: "avance", label: "Avance (%)", type: "number", min: 0, max: 100, def: 0 },
-      { k: "fecha", label: "Fecha", type: "date" }, { k: "descripcion", label: "Descripción y criterio de cierre", type: "textarea", req: true }
+      { k: "fecha", label: "Fecha", type: "date" }, { k: "descripcion", label: "Descripción y criterio de cierre", type: "textarea", req: true },
+      { k: "riesgos", label: "Riesgos que trata esta etapa", type: "checks", options: P.opcionesRiesgos },
+      { k: "depende", label: "Etapas previas de las que depende", type: "checks", options: function () { return P.d().migracion.etapas.map(function (e) { return { v: e.id, l: e.id + " · " + e.nombre }; }); } }
     ],
     cols: [
       { h: "ID", f: function (r) { return r.id; } }, { h: "Etapa", f: function (r) { var d = el("div"); d.appendChild(el("b", "", r.nombre)); d.appendChild(el("br")); d.appendChild(el("small", "", r.descripcion)); return d; } },
+      { h: "Riesgos", f: function (r) { var d = el("div"); d.appendChild(document.createTextNode((r.riesgos || []).join(", ") || "—")); if ((r.depende || []).length) { d.appendChild(el("br")); d.appendChild(el("small", "", "Depende de " + r.depende.join(", "))); } return d; } },
       { h: "Responsable", f: function (r) { return r.responsable || "—"; } },
       { h: "Estado", f: function (r) { return el("span", "chip " + (r.estado === "Completada" ? "ok" : r.estado === "Bloqueada" ? "warn" : "info"), r.estado); } },
       { h: "Avance", cls: "num", f: function (r) { return (r.estado === "Completada" ? 100 : (+r.avance || 0)) + "%"; } }, { h: "Fecha", f: function (r) { return r.fecha || "—"; } },
       { h: "Evidencias", cls: "num", f: function (r) { return P.d().migracion.evidencias.filter(function (x) { return x.etapa === r.id; }).length; } }
     ],
-    validar: function (row) { if (row.avance !== "" && (row.avance < 0 || row.avance > 100)) return "El avance debe estar entre 0 y 100."; if (row.estado === "Completada") row.avance = 100; },
+    validar: function (row, lista, editando) {
+      if (row.avance !== "" && (row.avance < 0 || row.avance > 100)) return "El avance debe estar entre 0 y 100.";
+      if (editando && row.depende.indexOf(editando) >= 0) return "Una etapa no puede depender de sí misma.";
+      if (row.estado === "Completada") row.avance = 100;
+    },
     get: function () { return P.d().migracion.etapas; }, set: function (l) { P.d().migracion.etapas = l; P.guardar(); }, onChange: kpis
   });
   P.form({ mount: $("fArq"), guardar: "Guardar arquitectura",
@@ -144,5 +242,6 @@
   });
 })();
 </script>
+<script src="asistente.js"></script>
 </body>
 </html>

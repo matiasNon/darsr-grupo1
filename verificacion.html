@@ -90,6 +90,7 @@
     fields: [
       { k: "riesgo", label: "Riesgo que verifica", type: "select", options: P.opcionesRiesgos, req: true },
       { k: "prueba", label: "Prueba realizada", type: "textarea", req: true }, { k: "herramienta", label: "Herramienta / comando" },
+      { k: "esperado", label: "Resultado esperado (qué debe ocurrir para aprobarla)", type: "textarea", maxlength: 400 },
       { k: "resultado", label: "Resultado", type: "select", options: P.RESULT },
       { k: "evidencia", label: "Evidencia del resultado (salida del comando, captura, identificador)", type: "textarea", maxlength: 3000 },
       { k: "pr", label: "Probabilidad residual (P)", type: "select", options: N0, fromForm: function (v) { return v === "" ? "" : Number(v); } },
@@ -97,6 +98,7 @@
     ],
     cols: [
       { h: "ID", f: function (r) { return r.id; } }, { h: "Riesgo", f: function (r) { return r.riesgo; } }, { h: "Prueba", f: function (r) { var d = el("div"); d.appendChild(document.createTextNode(r.prueba)); d.appendChild(el("br")); d.appendChild(el("small", "", r.herramienta || "")); return d; } },
+      { h: "Esperado", f: function (r) { return r.esperado || "—"; } },
       { h: "Resultado", f: function (r) { return el("span", "chip " + (r.resultado === "Aprobada" ? "ok" : r.resultado === "Fallida" ? "warn" : "info"), r.resultado); } },
       { h: "Evidencia", f: function (r) { return r.evidencia || "—"; } },
       { h: "P × I residual", f: function (r) { return r.pr && r.ir ? r.pr + " × " + r.ir + " = " + (r.pr * r.ir) : "—"; } }
@@ -113,5 +115,6 @@
   });
 })();
 </script>
+<script src="asistente.js"></script>
 </body>
 </html>

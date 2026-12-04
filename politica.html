@@ -138,11 +138,14 @@
     cols: [
       { h: "ID", f: function (r) { return r.id; } }, { h: "Ámbito", f: function (r) { return r.ambito; } },
       { h: "Política", f: function (r) { return celdaPolitica(r.titulo, r.texto); } },
-      { h: "Riesgos que mitiga", f: function (r) { return r.riesgos.join(", "); } }
+      { h: "Riesgos que mitiga", f: function (r) { return r.riesgos.join(", "); } },
+      { h: "Controles ISO asociados", f: function (r) { return P.trazaPolitica(r).controles.join(", ") || "—"; } },
+      { h: "Verificación", f: function (r) { var t = P.trazaPolitica(r); return RA.el("span", "chip " + (t.pruebas && t.aprobadas === t.pruebas ? "ok" : "warn"), t.aprobadas + " / " + t.pruebas + " pruebas"); } }
     ],
     get: function () { return P.d().politica.especificas; }, set: function (l) { P.d().politica.especificas = l; P.guardar(); }, onChange: cobertura
   });
 })();
 </script>
+<script src="asistente.js"></script>
 </body>
 </html>

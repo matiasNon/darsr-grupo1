@@ -44,6 +44,7 @@
       <span class="callout-icon" aria-hidden="true">⚠</span>
       <p class="note"><b>No se registran contraseñas</b> ni credenciales en este inventario.</p>
     </div>
+    <div class="filebox"><label for="fZona">Mostrar la zona</label><select id="fZona"></select></div>
     <div id="crud"></div>
   </section>
 
@@ -83,12 +84,20 @@
     var zonas = {}; a.forEach(function (x) { zonas[x.zona] = 1; }); k.appendChild(P.kpi(Object.keys(zonas).length, "Zonas de red"));
   }
   function topo() { P.topoOnPrem($("topo"), true); }
-  function todo() { kpis(); topo(); }
+  function filtroZonas() {
+    var sel = $("fZona"), act = sel.value, cuenta = {}, orden = [];
+    P.d().activos.forEach(function (a) { var z = a.zona || "Sin zona"; if (!cuenta[z]) { cuenta[z] = 0; orden.push(z); } cuenta[z]++; });
+    sel.textContent = ""; var t = document.createElement("option"); t.value = ""; t.textContent = "Todas las zonas (" + P.d().activos.length + ")"; sel.appendChild(t);
+    orden.forEach(function (z) { var o = document.createElement("option"); o.value = z; o.textContent = z + " (" + cuenta[z] + ")"; sel.appendChild(o); });
+    sel.value = cuenta[act] ? act : "";
+  }
+  function todo() { kpis(); topo(); filtroZonas(); }
+  filtroZonas(); $("fZona").addEventListener("change", function () { tablaActivos.render(); });
   todo();
   $("topoReset").addEventListener("click", function () { P.topoRestablecer(); topo(); });
 
   var tablaZonas, tablaEnlaces, tablaActivos;
-  tablaActivos = RA.crud({ mount: $("crud"), prefix: "A", agregar: "＋ Agregar activo", vacio: "Sin activos.",
+  tablaActivos = RA.crud({ mount: $("crud"), filtro: function (a) { var z = $("fZona").value; return !z || a.zona === z; }, prefix: "A", agregar: "＋ Agregar activo", vacio: "Sin activos.",
     fields: [
       { k: "nombre", label: "Activo", req: true }, { k: "tipo", label: "Tipo", type: "select", options: P.TIPOS },
       { k: "zona", label: "Zona", type: "select", options: zonasDisponibles }, { k: "ip", label: "Dirección IP" },
@@ -142,5 +151,6 @@
   });
 })();
 </script>
+<script src="asistente.js"></script>
 </body>
 </html>
