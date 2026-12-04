@@ -62,9 +62,11 @@
       { k: "integrantes", label: "Integrantes (separados por coma)", req: true, toForm: function (v) { return (v || []).join(", "); }, fromForm: function (v) { return v.split(/\s*,\s*/).filter(Boolean); } },
       { k: "org", label: "Organización" }, { k: "docente", label: "Docente" }, { k: "asignatura", label: "Asignatura" }, { k: "sede", label: "Sede" },
       { k: "titulo", label: "Título del documento" }, { k: "fecha", label: "Fecha de entrega", type: "date" },
-      { k: "urlSistema", label: "URL del sistema (Cloudflare Pages)" }, { k: "urlRepo", label: "URL del repositorio (GitHub)" }
+      { k: "urlSistema", label: "URL del sistema (Cloudflare Pages)" }, { k: "urlRepo", label: "URL del repositorio (GitHub)" },
+      { k: "urlTienda", label: "URL de la tienda migrada a AWS (HTTPS)", placeholder: "https://…" }
     ],
-    get: function () { var m = P.d().meta; return Object.assign({}, m, { grupo: m.grupo || "" }); },
+    get: function () { var m = P.d().meta; return Object.assign({}, m, { grupo: m.grupo || "", urlTienda: m.urlTienda || "" }); },
+    validar: function (v) { if (v.urlTienda && !/^https:\/\/[^\s<>"]+$/.test(v.urlTienda)) return "La URL de la tienda debe comenzar con https://"; },
     set: function (v) {
       var m = P.d().meta, old = Object.assign({}, m);
       if (String(v.grupo) !== String(m.grupo)) P.setGrupo(v.grupo);
@@ -73,6 +75,7 @@
       m2.integrantes = v.integrantes;
       if (v.urlSistema !== old.urlSistema) m2.urlSistema = v.urlSistema;
       if (v.urlRepo !== old.urlRepo) m2.urlRepo = v.urlRepo;
+      m2.urlTienda = String(v.urlTienda || "").trim();
       P.guardar();
     },
     alGuardar: function () { setTimeout(function () { location.reload(); }, 600); }

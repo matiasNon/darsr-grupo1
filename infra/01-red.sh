@@ -10,6 +10,11 @@ export MSYS_NO_PATHCONV=1
 G=1; R=us-east-1; AZ=us-east-1a; TAG="Key=Proyecto,Value=darsr-grupo$G"
 tag() { aws ec2 create-tags --resources "$1" --tags "Key=Name,Value=$2" "$TAG"; }
 out() { echo "$1=$2" | tee -a "$IDS"; }
+# Protección: si la red del grupo ya existe no se crea otra ni se vacía el archivo de IDs.
+EXISTE=$(aws ec2 describe-vpcs --filters "Name=tag:Name,Values=darsr-g$G-vpc" --query 'Vpcs[0].VpcId' --output text)
+if [ -n "$EXISTE" ] && [ "$EXISTE" != "None" ]; then
+  echo "La red del grupo $G ya existe ($EXISTE): no se crea otra y $IDS no se modifica." >&2; exit 1
+fi
 : > "$IDS"
 
 VPC=$(aws ec2 create-vpc --cidr-block 10.$G.0.0/16 --query Vpc.VpcId --output text); tag $VPC darsr-g$G-vpc; out VPC $VPC

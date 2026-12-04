@@ -34,7 +34,7 @@ P.semilla = function () {
   return {
     app: "DARSR", version: 1,
     meta: { org: "TecnoNorte", titulo: "Migración segura de la infraestructura on premise a AWS", grupo: "1", integrantes: ["Matias Nonque", "Diego Barraza", "Sergio Cubelli"],
-      docente: "Daniel Ruz Moreno", asignatura: "Diseño de Arquitectura de Redes Seguras", sede: "La Serena", urlSistema: "https://darsr-grupo1.pages.dev", urlRepo: "https://github.com/matiasNon/darsr-grupo1", fecha: "" },
+      docente: "Daniel Ruz Moreno", asignatura: "Diseño de Arquitectura de Redes Seguras", sede: "La Serena", urlSistema: "https://darsr-grupo1.pages.dev", urlRepo: "https://github.com/matiasNon/darsr-grupo1", urlTienda: "https://darsr-g1.academiafightclub.cl", fecha: "" },
     alcance: {
       alcance: "El SGSI cubre la tienda web TecnoNorte (aplicación PHP), su base de datos darsr_tienda (MariaDB) y la infraestructura de red on premise que los soporta (router de borde, switches, DMZ, LAN de usuarios y LAN de servidores), además de su migración a la VPC 10.1.0.0/16 en AWS (cuenta del grupo). Incluye los datos personales de clientes (nombre, RUT, correo, teléfono y dirección). Queda fuera la infraestructura del proveedor de Internet y los dispositivos personales del personal.",
       objetivos: "1. Migrar la tienda y la base de datos a AWS sin perder datos ni disponibilidad.\n2. Corregir las falencias de seguridad detectadas antes de exponer el servicio en la nube.\n3. Proteger los datos personales de los clientes (Ley 21.719) y mantener trazabilidad de la actividad.\n4. Mantener el costo dentro de la capa gratuita de AWS.\n5. Demostrar con pruebas que los riesgos quedan bajo el criterio de aceptación.",

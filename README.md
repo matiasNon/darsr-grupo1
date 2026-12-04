@@ -53,6 +53,8 @@ La migración se ejecutó en una cuenta **AWS Academy Learner Lab** (región `us
 | `infra/04-registro.sh` | E-01, E-07 | CloudTrail multirregión con validación de integridad en un bucket S3 privado y cifrado, y presupuesto de AWS Budgets con aviso al 80 %. |
 | `infra/05-verificacion.sh` | E-08 | Ejecuta las 20 pruebas (nmap desde Internet, curl, AWS CLI y comandos en los servidores) y escribe `evidencias/verificacion.log` y `evidencias/resultados.tsv`. |
 
+Se ejecutan en orden (01 → 05). `01-red.sh` y `02-servidores.sh` se detienen si la red o los servidores del grupo ya existen, así que una segunda ejecución no duplica recursos ni sobrescribe el archivo de IDs ni la llave SSH; `03-despliegue.sh` reutiliza las claves ya generadas y `05-verificacion.sh` se puede repetir cuando se quiera. La tienda queda en `https://<DOMINIO>` si `DOMINIO` tiene un registro DNS A hacia la IP elástica.
+
 Las claves (BD, panel admin, llave SSH) se generan en el momento y quedan **fuera del repositorio**; en el registro de pruebas se ocultan la IP de administración, el número de cuenta y los hashes. Las capturas de la tienda están en `evidencias/`.
 
 En AWS Academy la cuenta root la administra AWS Academy y no se pueden crear usuarios IAM ni activar MFA en root: el acceso es por un rol federado con credenciales temporales y eso se documenta como control compensatorio (etapa E-01, riesgo R-G1-16). Las instancias se detienen al cerrar la sesión del laboratorio; la IP elástica se mantiene.

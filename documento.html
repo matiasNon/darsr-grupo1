@@ -58,7 +58,7 @@
   /* 0. Portada */
   var s0 = el("section", "card cover"); s0.appendChild(el("h2", "", "0. " + m.titulo)); rep.appendChild(s0);
   [m.org, "Grupo " + P.g() + " · Integrantes: " + m.integrantes.join(", "), "Docente: " + m.docente + " · " + m.asignatura + (m.sede ? " · Sede " + m.sede : ""),
-   "Fecha: " + (m.fecha || RA.hoy()), "Sistema: " + m.urlSistema, "Repositorio: " + m.urlRepo].forEach(function (t) { s0.appendChild(el("p", "", t)); });
+   "Fecha: " + (m.fecha || RA.hoy()), "Sistema: " + m.urlSistema, "Repositorio: " + m.urlRepo].concat(m.urlTienda ? ["Tienda migrada (AWS): " + m.urlTienda] : []).forEach(function (t) { s0.appendChild(el("p", "", t)); });
 
   /* 1. Panel */
   var s1 = sec("1. Panel de resumen del proyecto"), k = el("div", "kpis"); s1.appendChild(k);
@@ -145,7 +145,7 @@
 
   /* Revisión previa */
   var ck = $("check");
-  [[!!m.grupo, "Número de grupo definido"], [m.integrantes.length >= 2, "Integrantes en la portada"], [!/<usuario>|grupoN/.test(m.urlRepo + m.urlSistema), "URLs del sistema y del repositorio completas"],
+  [[!!m.grupo, "Número de grupo definido"], [m.integrantes.length >= 2, "Integrantes en la portada"], [!/<usuario>|grupoN/.test(m.urlRepo + m.urlSistema), "URLs del sistema y del repositorio completas"], [/^https:\/\//.test(m.urlTienda || ""), "URL de la tienda migrada (HTTPS)"],
    [d.riesgos.every(function (r) { return r.fuente && r.fuente.length >= 25; }), "Cada riesgo está justificado con su fuente de datos"],
    [d.riesgos.filter(function (r) { return P.inh(r).r >= 10; }).every(function (r) { return r.control && r.iso.length; }), "Riesgos altos y críticos con tratamiento y control ISO"],
    [d.migracion.evidencias.length > 0, "Evidencias de implementación registradas"], [s.avance === 100, "Migración al 100%"], [s.verificados === s.riesgos, "Riesgo residual verificado en todos los riesgos"],

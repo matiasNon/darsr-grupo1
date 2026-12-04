@@ -101,7 +101,7 @@
 
   var m = d.meta, ul = $("check");
   [[!!m.grupo, "Número de grupo definido (Alcance)"], [m.integrantes.length >= 2, "Integrantes registrados (" + m.integrantes.join(", ") + ")"],
-   [!/<usuario>/.test(m.urlRepo) && !/grupoN/.test(m.urlRepo), "URL del repositorio completa"], [!/grupoN/.test(m.urlSistema), "URL del sistema completa"],
+   [!/<usuario>/.test(m.urlRepo) && !/grupoN/.test(m.urlRepo), "URL del repositorio completa"], [!/grupoN/.test(m.urlSistema), "URL del sistema completa"], [/^https:\/\//.test(m.urlTienda || ""), "URL de la tienda migrada (HTTPS)"],
    [d.alcance.alcance.length > 40 && d.alcance.criterio.length > 20, "Alcance del SGSI y criterio de aceptación definidos"],
    [d.riesgos.every(function (r) { return r.fuente && r.fuente.length > 20; }), "Cada riesgo tiene su justificación (fuente de datos)"],
    [d.riesgos.filter(function (r) { return P.inh(r).r >= 10; }).every(function (r) { return r.control && r.iso.length; }), "Todo riesgo alto o crítico tiene tratamiento y control ISO"],
