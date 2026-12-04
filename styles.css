@@ -1611,6 +1611,49 @@ svg.topo {
   margin: 6px 0 10px;
 }
 
+/* Diagrama de arquitectura AWS (diagrama-aws.js): contenedores anidados, elementos con icono y flujos con flecha */
+.aws .caja { fill: none; stroke: var(--zone-line); stroke-width: 1.5; }
+.aws .asa { fill: transparent; }
+.aws .at { fill: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 700; pointer-events: none; }
+.aws .ad { fill: var(--text-dim); font-family: inherit; font-size: 10px; pointer-events: none; }
+.aws .g-nube .caja   { stroke: var(--text); stroke-width: 1.8; }
+.aws .g-region .caja { stroke: #0e9aa7; stroke-dasharray: 7 4; }
+.aws .g-region .at   { fill: #0e9aa7; }
+.aws .g-vpc .caja    { stroke: #8c4fff; stroke-width: 1.8; }
+.aws .g-vpc .at      { fill: #8c4fff; }
+.aws .g-az .caja     { stroke: #147eba; stroke-dasharray: 9 4; }
+.aws .g-az .at       { fill: #147eba; }
+.aws .g-pub .caja    { stroke: #6a8f12; fill: rgba(122, 161, 22, 0.11); }
+.aws .g-pub .at      { fill: #6a8f12; }
+.aws .g-prv .caja    { stroke: #147eba; fill: rgba(20, 126, 186, 0.10); }
+.aws .g-prv .at      { fill: #147eba; }
+.aws .g-sg .caja     { stroke: #dd344c; stroke-dasharray: 4 3; }
+.aws .g-sg .at       { fill: #dd344c; }
+.aws .g-otro .caja   { stroke-dasharray: 4 4; }
+.aws .an .fondo { fill: var(--node-bg); stroke: var(--node-line); stroke-width: 1.2; transition: stroke 0.15s ease; }
+.aws .an:hover .fondo { stroke: var(--brand); }
+.aws .nt { fill: var(--node-text); font-family: inherit; font-size: 12px; font-weight: 600; }
+.aws .nd { fill: var(--text-dim); font-family: inherit; font-size: 10.5px; font-weight: 400; }
+.aws .f-vacio .fondo { stroke-dasharray: 3 3; fill: none; }
+.aws .ic rect { fill: #7d8998; }
+.aws .ic g * { fill: none; stroke: #ffffff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.aws .f-ext .ic rect  { fill: #5a6b86; }
+.aws .f-red .ic rect  { fill: #8c4fff; }
+.aws .f-comp .ic rect { fill: #ed7100; }
+.aws .f-bd .ic rect   { fill: #c925d1; }
+.aws .f-alm .ic rect  { fill: #6a8f12; }
+.aws .f-ges .ic rect  { fill: #e7157b; }
+.aws .f-seg .ic rect  { fill: #dd344c; }
+.aws .af { stroke: var(--text-dim); stroke-width: 1.8; stroke-linecap: round; fill: none; }
+.aws .af.adm { stroke-dasharray: 7 5; }
+.aws .af.reg { stroke-dasharray: 1.5 5; }
+.aws .aflecha { fill: var(--text-dim); }
+.topo.aws.edit .an, .topo.aws.edit .asa { cursor: grab; }
+.topo.aws.edit .an.drag, .topo.aws.edit .asa.drag { cursor: grabbing; }
+.topo.aws.edit .an:focus-visible .fondo { stroke: var(--brand); stroke-width: 3; }
+.topo.aws.edit .asa:focus-visible { fill: rgba(37, 99, 235, 0.14); }
+.topo.aws.edit .an:focus, .topo.aws.edit .asa:focus { outline: none; }
+
 /* Listas de Verificación y Listados */
 ul.list {
   list-style: none;
@@ -1903,6 +1946,21 @@ ul.list li {
     fill: #991b1b !important;
   }
 
+  /* Diagrama AWS en impresión */
+  .aws .caja { stroke: #64748b !important; }
+  .aws .g-nube .caja { stroke: #0f172a !important; }
+  .aws .g-region .caja { stroke: #0e9aa7 !important; }
+  .aws .g-vpc .caja { stroke: #8c4fff !important; }
+  .aws .g-az .caja, .aws .g-prv .caja { stroke: #147eba !important; }
+  .aws .g-pub .caja { stroke: #6a8f12 !important; }
+  .aws .g-sg .caja { stroke: #dd344c !important; }
+  .aws .at { fill: #0f172a !important; }
+  .aws .ad, .aws .nd { fill: #475569 !important; }
+  .aws .an .fondo { fill: #ffffff !important; stroke: #334155 !important; }
+  .aws .nt { fill: #0f172a !important; }
+  .aws .af { stroke: #475569 !important; }
+  .aws .aflecha { fill: #475569 !important; }
+
   /* Matriz de Calor en Impresión (siempre en tema claro) */
   .heat-stage {
   max-width: 780px;
@@ -2188,3 +2246,41 @@ ul.list li {
 .galeria figure.captura img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
 .galeria figcaption { margin-top: 6px; font-size: .85em; color: var(--muted); }
 @media print { .galeria figure.captura { break-inside: avoid; page-break-inside: avoid; background: #fff; } .galeria figcaption { color: #333; } }
+
+/* Distribución de riesgos por nivel (panel y documento): barras apiladas con separación de 2 px */
+.dist { display: grid; gap: 10px; margin: 6px 0 4px; }
+.dist-fila { display: grid; grid-template-columns: 86px 1fr; align-items: center; gap: 10px; }
+.dist-rot { font-size: 0.9em; font-weight: 600; color: var(--text); }
+.dist-barra { display: flex; gap: 2px; height: 22px; border-radius: 4px; overflow: hidden; }
+.dist-seg { flex: 1 1 0; min-width: 6px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dist-seg.critico, .dist-muestra.critico { background: var(--critico); }
+.dist-seg.alto, .dist-muestra.alto { background: var(--alto); }
+.dist-seg.medio, .dist-muestra.medio { background: var(--medio); }
+.dist-seg.bajo, .dist-muestra.bajo { background: var(--bajo); }
+.dist-ley { display: flex; flex-wrap: wrap; gap: 14px; padding-left: 96px; font-size: 0.85em; color: var(--text-dim); }
+.dist-item { display: inline-flex; align-items: center; gap: 6px; }
+.dist-muestra { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+@media (max-width: 640px) { .dist-fila { grid-template-columns: 1fr; gap: 4px; } .dist-ley { padding-left: 0; } }
+@media print { .dist-seg, .dist-muestra { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } .dist-rot { color: #0f172a !important; } .dist-ley { color: #475569 !important; } }
+
+/* Asistente con IA (asistente.js): botón flotante y panel de conversación */
+.asis-lanzador { position: fixed; right: 18px; bottom: 18px; z-index: 60; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--brand); background: var(--brand); color: #fff; font-weight: 700; box-shadow: var(--shadow-xs); cursor: pointer; }
+.asis-lanzador:hover { filter: brightness(1.08); }
+.asis-panel { position: fixed; right: 18px; bottom: 70px; z-index: 61; width: min(400px, calc(100vw - 24px)); max-height: min(620px, calc(100vh - 100px)); display: flex; flex-direction: column; background: var(--panel-elevated); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28); overflow: hidden; }
+.asis-panel[hidden] { display: none; }
+.asis-cab { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.asis-cab b { flex: 1; }
+.asis-lista { flex: 1; min-height: 180px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.asis-intro { margin: 0; color: var(--text-dim); font-size: 0.92em; }
+.asis-sug { display: flex; flex-direction: column; gap: 6px; }
+.asis-sug button { text-align: left; white-space: normal; }
+.asis-msg { max-width: 92%; padding: 8px 11px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.93em; line-height: 1.45; }
+.asis-msg.yo { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+.asis-msg.ia { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.asis-msg.espera { color: var(--text-dim); font-style: italic; }
+.asis-aviso { margin: 0 12px 8px; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 0.88em; }
+.asis-form { display: flex; gap: 8px; padding: 0 12px 8px; align-items: flex-end; }
+.asis-form textarea { flex: 1; resize: none; min-height: 44px; }
+.asis-pie { margin: 0; padding: 0 12px 10px; color: var(--text-dim); font-size: 0.74em; line-height: 1.35; }
+@media (max-width: 640px) { .asis-panel { right: 12px; bottom: 64px; max-height: calc(100vh - 84px); } .asis-lanzador { right: 12px; bottom: 12px; } }
+@media print { .asis-lanzador, .asis-panel { display: none !important; } }

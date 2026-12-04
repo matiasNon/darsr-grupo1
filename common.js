@@ -328,7 +328,7 @@ RA.crud = function (o) {
       (o.rowActions ? o.rowActions(r) : []).forEach(function (a) { mk(a.label, a.cls || "", a.fn); });
       return out;
     } });
-    tabla.textContent = ""; tabla.appendChild(RA.table(cols, lista, o.vacio));
+    tabla.textContent = ""; tabla.appendChild(RA.table(cols, o.filtro ? lista.filter(o.filtro) : lista, o.vacio));
   }
   dibujar();
   return { render: dibujar, abrir: abrir, toolbar: bar };

@@ -280,7 +280,8 @@
         660,
         290
       ]
-    }
+    },
+    "aws": {}
   },
   "hallazgos": [
     {
@@ -874,6 +875,11 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-03",
+        "riesgos": [
+          "R-G1-15",
+          "R-G1-16"
+        ],
+        "depende": [],
         "descripcion": "Acceso por rol federado de AWS Academy con credenciales temporales (sin root ni claves permanentes) y alerta de presupuesto en AWS Budgets (10 USD/mes, aviso al 80 %). MFA en root y usuario IAM: no disponibles en AWS Academy Learner Lab (la cuenta root la administra AWS Academy); quedan como control compensatorio documentado."
       },
       {
@@ -883,6 +889,13 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-02",
+        "riesgos": [
+          "R-G1-07",
+          "R-G1-10"
+        ],
+        "depende": [
+          "E-01"
+        ],
         "descripcion": "VPC 10.1.0.0/16, subred pública 10.1.1.0/24 (web), subred privada 10.1.2.0/24 (BD), Internet Gateway y tablas de enrutamiento."
       },
       {
@@ -892,6 +905,14 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-02",
+        "riesgos": [
+          "R-G1-07",
+          "R-G1-09",
+          "R-G1-18"
+        ],
+        "depende": [
+          "E-02"
+        ],
         "descripcion": "sg-web: 80/443 desde Internet y 22 solo desde la IP de administración. sg-db: 3306 solo desde sg-web. BD sin IP pública."
       },
       {
@@ -901,6 +922,15 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-02",
+        "riesgos": [
+          "R-G1-08",
+          "R-G1-09",
+          "R-G1-15"
+        ],
+        "depende": [
+          "E-02",
+          "E-03"
+        ],
         "descripcion": "Servidor web y servidor de BD en la capa gratuita, con volúmenes EBS cifrados."
       },
       {
@@ -910,6 +940,14 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-03",
+        "riesgos": [
+          "R-G1-02",
+          "R-G1-17",
+          "R-G1-19"
+        ],
+        "depende": [
+          "E-04"
+        ],
         "descripcion": "Restaurar darsr_tienda.sql como darsr_g1, sin el usuario ALL; crear usuario de aplicación con privilegios mínimos sobre darsr_g1."
       },
       {
@@ -919,6 +957,19 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-03",
+        "riesgos": [
+          "R-G1-01",
+          "R-G1-03",
+          "R-G1-04",
+          "R-G1-05",
+          "R-G1-06",
+          "R-G1-11",
+          "R-G1-12"
+        ],
+        "depende": [
+          "E-04",
+          "E-05"
+        ],
         "descripcion": "Desplegar desde el repositorio, credenciales fuera del código, eliminar backup/, proteger admin.php, corregir inyección SQL y habilitar HTTPS."
       },
       {
@@ -928,6 +979,13 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-03",
+        "riesgos": [
+          "R-G1-13",
+          "R-G1-20"
+        ],
+        "depende": [
+          "E-01"
+        ],
         "descripcion": "CloudTrail activo y verificación de eventos; revisión de reglas de red."
       },
       {
@@ -937,6 +995,15 @@
         "estado": "Completada",
         "avance": 100,
         "fecha": "2026-12-03",
+        "riesgos": [
+          "R-G1-14",
+          "R-G1-18",
+          "R-G1-19"
+        ],
+        "depende": [
+          "E-06",
+          "E-07"
+        ],
         "descripcion": "Pruebas extremo a extremo, escaneo de puertos, pruebas de aplicación y recálculo del riesgo residual contra el criterio de aceptación."
       }
     ],
@@ -991,6 +1058,168 @@
         "ubicacion": "AWS · cuenta"
       }
     ],
+    "diagrama": {
+      "grupos": [
+        {
+          "id": "G-01",
+          "tipo": "Nube AWS",
+          "nombre": "Cuenta AWS del grupo",
+          "detalle": "AWS Academy Learner Lab · acceso por rol federado con credenciales temporales",
+          "dentro": ""
+        },
+        {
+          "id": "G-02",
+          "tipo": "Región",
+          "nombre": "Región us-east-1",
+          "detalle": "",
+          "dentro": "G-01"
+        },
+        {
+          "id": "G-03",
+          "tipo": "VPC",
+          "nombre": "VPC 10.1.0.0/16",
+          "detalle": "darsr-g1-vpc · vpc-05fe1c385ec9411b8",
+          "dentro": "G-02"
+        },
+        {
+          "id": "G-04",
+          "tipo": "Subred pública",
+          "nombre": "Subred pública 10.1.1.0/24",
+          "detalle": "subnet-0b9200cb8fd834259 · us-east-1a · ruta a Internet por el Internet Gateway",
+          "dentro": "G-03"
+        },
+        {
+          "id": "G-05",
+          "tipo": "Subred privada",
+          "nombre": "Subred privada 10.1.2.0/24",
+          "detalle": "subnet-0d8ae047d1fb6a854 · us-east-1a · sin ruta a Internet",
+          "dentro": "G-03"
+        }
+      ],
+      "nodos": [
+        {
+          "id": "N-01",
+          "tipo": "Usuarios / Internet",
+          "nombre": "Internet",
+          "detalle": "Clientes de la tienda · darsr-g1.academiafightclub.cl",
+          "dentro": ""
+        },
+        {
+          "id": "N-02",
+          "tipo": "Administrador",
+          "nombre": "Administración",
+          "detalle": "Solo desde la IP de administración /32 · SSH con clave ed25519",
+          "dentro": ""
+        },
+        {
+          "id": "N-03",
+          "tipo": "Internet Gateway",
+          "nombre": "Internet Gateway",
+          "detalle": "igw-0d0d87b2bae58b741",
+          "dentro": "G-03"
+        },
+        {
+          "id": "N-04",
+          "tipo": "Endpoint de VPC",
+          "nombre": "Endpoint S3 (gateway)",
+          "detalle": "vpce-0ed902ae07b4336d3 · paquetes sin salir a Internet",
+          "dentro": "G-03"
+        },
+        {
+          "id": "N-05",
+          "tipo": "Instancia EC2",
+          "nombre": "EC2 servidor web",
+          "detalle": "10.1.1.10 · IP elástica 35.171.15.192 · SG sg-web · EBS cifrado · Apache + PHP 8.3, HTTPS",
+          "dentro": "G-04"
+        },
+        {
+          "id": "N-06",
+          "tipo": "Base de datos",
+          "nombre": "EC2 servidor de BD",
+          "detalle": "10.1.2.10 · sin IP pública · SG sg-db · EBS cifrado · MariaDB 10.11, base darsr_g1",
+          "dentro": "G-05"
+        },
+        {
+          "id": "N-07",
+          "tipo": "CloudTrail",
+          "nombre": "CloudTrail darsr-g1-trail",
+          "detalle": "multirregión · validación de integridad",
+          "dentro": "G-01"
+        },
+        {
+          "id": "N-08",
+          "tipo": "Almacenamiento S3",
+          "nombre": "Bucket de registros",
+          "detalle": "S3 privado, cifrado y solo HTTPS",
+          "dentro": "G-01"
+        },
+        {
+          "id": "N-09",
+          "tipo": "AWS Budgets",
+          "nombre": "AWS Budgets",
+          "detalle": "darsr-g1-presupuesto · 10 USD/mes · aviso al 80 %",
+          "dentro": "G-01"
+        }
+      ],
+      "enlaces": [
+        {
+          "id": "F-01",
+          "de": "N-01",
+          "a": "N-03",
+          "etiqueta": "80, 443",
+          "tipo": "Tráfico permitido"
+        },
+        {
+          "id": "F-02",
+          "de": "N-02",
+          "a": "N-03",
+          "etiqueta": "SSH 22",
+          "tipo": "Administración"
+        },
+        {
+          "id": "F-03",
+          "de": "N-03",
+          "a": "N-05",
+          "etiqueta": "80, 443",
+          "tipo": "Tráfico permitido"
+        },
+        {
+          "id": "F-04",
+          "de": "N-03",
+          "a": "N-05",
+          "etiqueta": "SSH 22",
+          "tipo": "Administración"
+        },
+        {
+          "id": "F-05",
+          "de": "N-05",
+          "a": "N-06",
+          "etiqueta": "MySQL 3306",
+          "tipo": "Tráfico permitido"
+        },
+        {
+          "id": "F-06",
+          "de": "N-05",
+          "a": "N-06",
+          "etiqueta": "SSH 22",
+          "tipo": "Administración"
+        },
+        {
+          "id": "F-07",
+          "de": "N-06",
+          "a": "N-04",
+          "etiqueta": "S3",
+          "tipo": "Registro y servicio"
+        },
+        {
+          "id": "F-08",
+          "de": "N-07",
+          "a": "N-08",
+          "etiqueta": "registros",
+          "tipo": "Registro y servicio"
+        }
+      ]
+    },
     "responsabilidad": [
       {
         "id": "S-01",
@@ -1240,6 +1469,7 @@
         "id": "V-01",
         "riesgo": "R-G1-01",
         "prueba": "Inyección SQL en el buscador (comilla simple, OR 1=1 y UNION SELECT)",
+        "esperado": "La entrada se trata como texto: la tienda no devuelve datos de otras tablas ni errores de SQL.",
         "herramienta": "curl (payloads de inyección) / navegador",
         "resultado": "Aprobada",
         "evidencia": "Payloads ', ' OR 1=1 -- y UNION SELECT user() en ?q=: sin errores SQL, 0 productos devueltos (la tienda original devolvía los 8) y sin datos filtrados. index.php usa consultas preparadas.",
@@ -1250,6 +1480,7 @@
         "id": "V-02",
         "riesgo": "R-G1-02",
         "prueba": "Conexión a MariaDB desde fuera del Security Group web y verificación de GRANT del usuario",
+        "esperado": "Conexión rechazada desde fuera del Security Group web y usuario de la aplicación con privilegios mínimos sobre darsr_g1.",
         "herramienta": "mysql / SHOW GRANTS",
         "resultado": "Aprobada",
         "evidencia": "tienda_app@10.1.1.% solo tiene SELECT en darsr_g1 e INSERT/UPDATE(stock) en sus tablas; leer mysql.user, crear tablas y borrar clientes es denegado. No existe 'tienda'@'%' ni usuarios con host '%'. La BD no tiene IP pública (ver V-06).",
@@ -1260,6 +1491,7 @@
         "id": "V-03",
         "riesgo": "R-G1-03",
         "prueba": "Acceso a /admin.php sin sesión",
+        "esperado": "Respuesta 401: el panel no muestra pedidos ni datos de clientes sin autenticación.",
         "herramienta": "curl / navegador",
         "resultado": "Aprobada",
         "evidencia": "/admin.php responde 401 sin credenciales y con clave incorrecta, y 200 solo con el usuario admin (Basic sobre HTTPS, clave bcrypt). El listado de clientes ya no es público.",
@@ -1270,6 +1502,7 @@
         "id": "V-04",
         "riesgo": "R-G1-04",
         "prueba": "Petición a /backup/config.php.bak (debe responder 404 o 403)",
+        "esperado": "Respuesta 404 o 403: el respaldo no se puede descargar.",
         "herramienta": "curl -I",
         "resultado": "Aprobada",
         "evidencia": "/backup/config.php.bak → 404, /backup/ → 404, /config.php.bak → 403; config.php no muestra nada. El directorio backup/ no existe y Apache bloquea .bak, .sql, .ini y .log.",
@@ -1280,6 +1513,7 @@
         "id": "V-05",
         "riesgo": "R-G1-06",
         "prueba": "Acceso por HTTPS con certificado válido, redirección desde HTTP y cabecera HSTS",
+        "esperado": "Certificado válido, redirección de HTTP a HTTPS y cabecera HSTS presente.",
         "herramienta": "curl -I / openssl s_client / nmap",
         "resultado": "Aprobada",
         "evidencia": "HTTP 80 redirige con 301 a https://darsr-g1.academiafightclub.cl (registro DNS A hacia la IP elástica). Certificado de Let's Encrypt válido para el dominio (verificado sin ignorar errores; vence Mar  4 03:05:12 2027 GMT y se renueva solo con certbot-renew.timer). TLS 1.2/1.3 (TLS 1.1 rechazado) y HSTS de 1 año, que el navegador aplica por tratarse de un dominio con certificado confiable.",
@@ -1290,6 +1524,7 @@
         "id": "V-06",
         "riesgo": "R-G1-07",
         "prueba": "Escaneo de puertos al servidor de BD desde Internet (3306 y 22 deben estar cerrados)",
+        "esperado": "3306 y 22 cerrados o filtrados desde Internet: la BD no tiene IP pública.",
         "herramienta": "nmap",
         "resultado": "Aprobada",
         "evidencia": "La instancia de BD (10.1.2.10) no tiene IP pública y su subred privada no tiene ruta a Internet: no es alcanzable desde fuera. nmap a la IP pública del entorno: 3306 y 33060 no abiertos.",
@@ -1300,6 +1535,7 @@
         "id": "V-07",
         "riesgo": "R-G1-09",
         "prueba": "Escaneo del servidor web: sólo 80/443 abiertos; SSH desde la IP de administración",
+        "esperado": "Solo 80 y 443 abiertos a Internet; 22 accesible únicamente desde la IP de administración y con clave.",
         "herramienta": "nmap",
         "resultado": "Aprobada",
         "evidencia": "Desde Internet solo responden 80 y 443 (22 solo desde la IP de administración /32, por eso aparece en este escaneo). SSH solo con clave ed25519: PasswordAuthentication no, PermitRootLogin no y MaxAuthTries 3: las credenciales por defecto del laboratorio ya no permiten entrar.",
@@ -1310,6 +1546,7 @@
         "id": "V-08",
         "riesgo": "R-G1-16",
         "prueba": "Verificar la seguridad de la cuenta: acceso sin root ni claves permanentes (MFA e IAM según el tipo de cuenta) y alerta de AWS Budgets",
+        "esperado": "Acceso por rol con credenciales temporales, root sin claves de acceso y alerta de presupuesto activa.",
         "herramienta": "AWS CLI (sts, budgets)",
         "resultado": "Aprobada",
         "evidencia": "Cuenta AWS Academy Learner Lab: acceso por rol federado (voclabs) con credenciales temporales de 4 h; la cuenta root la administra AWS Academy, no tiene claves de acceso y el grupo no la usa. Presupuesto darsr-g1-presupuesto (10 USD/mes) con aviso por correo al 80 %. MFA en root y usuario IAM: no se pueden aplicar en Learner Lab; el simulador de políticas de IAM muestra que iam:CreateUser, iam:CreateVirtualMFADevice e iam:EnableMFADevice están denegados para el rol del laboratorio (3/3 denegadas). Control compensatorio: identidad federada nominativa (la sesión queda a nombre del integrante), credenciales que expiran, sin claves permanentes y CloudTrail registra cada acción con el usuario. En una cuenta propia se activaría MFA en root y un usuario IAM de administración con MFA.",
@@ -1320,6 +1557,7 @@
         "id": "V-09",
         "riesgo": "R-G1-20",
         "prueba": "Verificar eventos recientes en CloudTrail",
+        "esperado": "CloudTrail muestra los eventos recientes de la cuenta con usuario y fecha.",
         "herramienta": "Consola AWS / aws cloudtrail lookup-events",
         "resultado": "Aprobada",
         "evidencia": "Trail darsr-g1-trail activo (multirregión, validación de integridad de archivos, bucket S3 privado cifrado y solo HTTPS). lookup-events muestra las acciones de la migración con fecha, acción y usuario.",
@@ -1330,6 +1568,7 @@
         "id": "V-10",
         "riesgo": "R-G1-08",
         "prueba": "Validar volúmenes EBS cifrados y operatividad extremo a extremo (catálogo, carrito, pedido)",
+        "esperado": "Todos los volúmenes cifrados y un pedido completo registrado en la base de datos.",
         "herramienta": "Consola AWS / navegador",
         "resultado": "Aprobada",
         "evidencia": "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° 12 registrado en darsr_g1 con su cliente y detalle, stock descontado (23 → 22) y ese mismo pedido visible en el panel admin autenticado (se busca por su número, no por pedidos de pruebas anteriores).",
@@ -1340,6 +1579,7 @@
         "id": "V-11",
         "riesgo": "R-G1-05",
         "prueba": "Buscar credenciales en el código publicado: config.php sin clave en texto plano y repositorio sin secretos",
+        "esperado": "Ninguna credencial en el código publicado ni en el repositorio.",
         "herramienta": "grep -rn / git log -p / revisión de config.php",
         "resultado": "Aprobada",
         "evidencia": "config.php lee las credenciales de /etc/tienda/db.ini (fuera del sitio, 640 root:apache); ni el sitio ni el repositorio ni su historial contienen la clave de la BD, la del panel, claves privadas ni credenciales de AWS.",
@@ -1350,6 +1590,7 @@
         "id": "V-12",
         "riesgo": "R-G1-10",
         "prueba": "Desde el servidor web, probar los puertos de la BD: sólo deben responder 3306 (aplicación) y 22 (administración por salto) desde sg-web, y MariaDB debe escuchar sólo en 10.1.2.10",
+        "esperado": "Desde el servidor web solo responden 3306 y 22; MariaDB escucha únicamente en la IP privada.",
         "herramienta": "bash /dev/tcp / ss / AWS CLI",
         "resultado": "Aprobada",
         "evidencia": "Desde el servidor web la BD solo responde en 3306 (aplicación) y 22 (administración por salto); 21, 80, 443, 445 y 8080 filtrados. sg-db solo admite como origen sg-web (sin rangos IP) y MariaDB escucha únicamente en 10.1.2.10.",
@@ -1360,6 +1601,7 @@
         "id": "V-13",
         "riesgo": "R-G1-11",
         "prueba": "Revisar cabeceras Set-Cookie (Secure, HttpOnly, SameSite), token CSRF en formularios y pedido con transacción",
+        "esperado": "Cookie con Secure, HttpOnly y SameSite; una petición sin token CSRF se rechaza y el pedido se registra completo o no se registra.",
         "herramienta": "curl -I / navegador (DevTools)",
         "resultado": "Aprobada",
         "evidencia": "Cookie de sesión con Secure, HttpOnly y SameSite=Lax. Formularios con token CSRF: un POST al carrito sin token o con token falso responde 400. El pedido se registra en una transacción con errores de BD como excepción: una compra con datos inválidos (correo de 114 caracteres) se rechaza sin crear pedido ni descontar stock.",
@@ -1370,6 +1612,7 @@
         "id": "V-14",
         "riesgo": "R-G1-12",
         "prueba": "Provocar un error (BD detenida o consulta inválida) y comprobar que el usuario sólo ve un mensaje genérico",
+        "esperado": "El usuario ve un mensaje genérico, sin datos técnicos; el detalle queda solo en el registro del servidor.",
         "herramienta": "navegador / curl",
         "resultado": "Aprobada",
         "evidencia": "Con MariaDB detenida la tienda responde 503 «Servicio no disponible.» sin IP, motor ni detalle técnico (el error queda solo en el log del servidor). display_errors y expose_php desactivados.",
@@ -1380,6 +1623,7 @@
         "id": "V-15",
         "riesgo": "R-G1-13",
         "prueba": "Verificar que Apache, auth.log y CloudTrail registran los accesos de la prueba y que hay retención",
+        "esperado": "Los accesos de la prueba aparecen en los registros de Apache, SSH y CloudTrail.",
         "herramienta": "Consola AWS / tail de logs",
         "resultado": "Aprobada",
         "evidencia": "Apache registra cada petición (incluidos los 401 a admin.php), el journal registra los accesos SSH con su origen, PHP registra el error de BD de V-14 y CloudTrail guarda la actividad de la cuenta en S3 (más 90 días de historial).",
@@ -1390,6 +1634,7 @@
         "id": "V-16",
         "riesgo": "R-G1-14",
         "prueba": "Crear un snapshot EBS y un dump de la BD, y restaurarlos en una instancia de prueba",
+        "esperado": "Snapshot y dump creados, y restaurados con los mismos datos.",
         "herramienta": "Consola AWS / mysqldump",
         "resultado": "Aprobada",
         "evidencia": "Snapshot EBS snap-0b5c245e8c950b5c0 del volumen de la BD (cifrado) y mysqldump en /root/respaldos (700); el dump se restauró en una base de prueba con el mismo número de clientes y pedidos, y luego se eliminó.",
@@ -1400,6 +1645,7 @@
         "id": "V-17",
         "riesgo": "R-G1-15",
         "prueba": "Verificar la alerta de AWS Budgets y que el uso está dentro de la capa gratuita",
+        "esperado": "Alerta de presupuesto configurada y uso dentro de la capa gratuita.",
         "herramienta": "Consola AWS (Billing / Free Tier)",
         "resultado": "Aprobada",
         "evidencia": "Dos t3.micro y 20 GB de EBS gp3 (dentro de la capa gratuita); sin NAT Gateway (la BD instala paquetes por un endpoint S3 gratuito); presupuesto mensual de 10 USD en AWS Budgets con aviso por correo al 80 % y límite de créditos del Learner Lab.",
@@ -1410,6 +1656,7 @@
         "id": "V-18",
         "riesgo": "R-G1-17",
         "prueba": "Confirmar que el traspaso se hizo por SSH/SCP con clave, sin claves en el código y sin copias temporales",
+        "esperado": "Traspaso solo por SSH con clave, sin claves en el código y sin copias temporales.",
         "herramienta": "historial de comandos / revisión de archivos",
         "resultado": "Aprobada",
         "evidencia": "El código, el script SQL y las claves viajaron solo por SSH con clave ed25519 (entrada estándar, sin pasar por la línea de comandos); no quedan copias del SQL ni respaldos en /tmp, /home ni en el sitio, y el repositorio no contiene secretos (V-11).",
@@ -1420,6 +1667,7 @@
         "id": "V-19",
         "riesgo": "R-G1-18",
         "prueba": "Revisar las reglas de sg-web y sg-db: sin 0.0.0.0/0 en 22 ni 3306, y escaneo externo coherente",
+        "esperado": "Ninguna regla abre 22 ni 3306 a 0.0.0.0/0 y el escaneo externo coincide con las reglas.",
         "herramienta": "Consola AWS / nmap",
         "resultado": "Aprobada",
         "evidencia": "sg-web: 80 y 443 desde 0.0.0.0/0, 22 solo desde la IP de administración /32. sg-db: 3306 y 22 solo desde sg-web. Ninguna regla de 22 o 3306 abierta a 0.0.0.0/0, coherente con los escaneos de V-06, V-07 y V-12.",
@@ -1430,6 +1678,7 @@
         "id": "V-20",
         "riesgo": "R-G1-19",
         "prueba": "Restaurar el respaldo previo y comprobar que el recuento de datos coincide (6 clientes, 4 pedidos) tras la migración",
+        "esperado": "El recuento de registros tras la migración coincide con el del script original.",
         "herramienta": "mysql (SELECT COUNT)",
         "resultado": "Aprobada",
         "evidencia": "darsr_tienda.sql restaurado como darsr_g1: 8 productos, 6 clientes, 4 pedidos y 6 líneas de detalle, igual que el script original (recuento: 8 6 4 6).",

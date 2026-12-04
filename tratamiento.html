@@ -43,7 +43,9 @@
       <h2>2. Catálogo de controles del Anexo A · ISO/IEC 27001:2022 (93)</h2>
       <p class="note">Consulta los códigos y descripciones del Anexo A junto con los riesgos en que están asignados.</p>
     </div>
-    <div class="filebox"><label for="buscar">Buscar por código o nombre</label><input id="buscar" type="search" placeholder="Ej.: A.8.5, cifrado, acceso…" autocomplete="off"></div>
+    <div class="filebox"><label for="buscar">Buscar por código o nombre</label><input id="buscar" type="search" placeholder="Ej.: A.8.5, cifrado, acceso…" autocomplete="off">
+      <label for="familia">Familia</label><select id="familia"></select>
+      <label class="chk"><input type="checkbox" id="soloUsados"> Solo los controles asignados a riesgos</label></div>
     <div id="cat"></div>
   </section>
 </main>
@@ -92,14 +94,18 @@
   });
   var usado = {}; P.d().riesgos.forEach(function (r) { (r.iso || []).forEach(function (c) { (usado[c] = usado[c] || []).push(r.id); }); });
   function catalogo() {
-    var q = $("buscar").value.trim().toLowerCase();
-    var filas = Object.keys(P.ISO).filter(function (c) { return !q || c.toLowerCase().indexOf(q) >= 0 || P.ISO[c].toLowerCase().indexOf(q) >= 0; });
+    var q = $("buscar").value.trim().toLowerCase(), fam = $("familia").value, solo = $("soloUsados").checked;
+    var filas = Object.keys(P.ISO).filter(function (c) { return (!q || c.toLowerCase().indexOf(q) >= 0 || P.ISO[c].toLowerCase().indexOf(q) >= 0) && (!fam || P.isoFamilia(c) === fam) && (!solo || usado[c]); });
     $("cat").textContent = "";
-    $("cat").appendChild(RA.table([{ h: "Código", f: function (c) { return c; } }, { h: "Control", f: function (c) { return P.ISO[c]; } },
+    $("cat").appendChild(el("p", "note", filas.length + " de " + Object.keys(P.ISO).length + " controles · " + Object.keys(usado).length + " asignados a algún riesgo."));
+    $("cat").appendChild(RA.table([{ h: "Código", f: function (c) { return c; } }, { h: "Familia", f: function (c) { return P.isoFamilia(c); } }, { h: "Control", f: function (c) { return P.ISO[c]; } },
       { h: "Usado en", f: function (c) { return (usado[c] || []).join(", ") || "—"; } }], filas, "Sin coincidencias."));
   }
-  $("buscar").addEventListener("input", catalogo); catalogo();
+  var fams = {}; Object.keys(P.ISO).forEach(function (c) { var f = P.isoFamilia(c); fams[f] = (fams[f] || 0) + 1; });
+  [["", "Todas las familias (" + Object.keys(P.ISO).length + ")"]].concat(Object.keys(fams).map(function (f) { return [f, f + " (" + fams[f] + ")"]; })).forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; $("familia").appendChild(o); });
+  $("buscar").addEventListener("input", catalogo); $("familia").addEventListener("change", catalogo); $("soloUsados").addEventListener("change", catalogo); catalogo();
 })();
 </script>
+<script src="asistente.js"></script>
 </body>
 </html>

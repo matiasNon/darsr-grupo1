@@ -32,6 +32,7 @@
       <h2>Riesgos por nivel: inherente vs. residual verificado</h2>
       <p class="note">Comparativa de la distribución de riesgos antes de aplicar controles y después de verificar su eficacia.</p>
     </div>
+    <div class="subpanel"><h3>Distribución por nivel <span class="note" id="reduccion"></span></h3><div id="dist"></div></div>
     <div class="cols2">
       <div class="subpanel"><h3>Inherente (antes de los controles)</h3><div class="kpis" id="kInh"></div></div>
       <div class="subpanel"><h3>Residual (según verificación)</h3><div class="kpis" id="kRes"></div></div>
@@ -69,15 +70,28 @@
     </div>
     <ul class="list" id="check"></ul>
   </section>
+
+  <section class="card" aria-label="Autoprueba del cálculo">
+    <div class="card-header">
+      <h2>Autoprueba del motor de cálculo (R = P × I)</h2>
+      <p class="note">El sistema comprueba en cada carga los casos de borde de la fórmula y de la clasificación (Bajo 1–5, Medio 6–9, Alto 10–16, Crítico 17–25).</p>
+    </div>
+    <div id="qa"></div>
+  </section>
 </main>
 <script src="common.js"></script>
 <script src="proyecto.js"></script>
 <script>
 (function () {
   var $ = RA.$, el = RA.el, d = P.d();
-  P.cabecera("index.html", [{ label: "Restablecer caso", cls: "danger", fn: function () {
-    if (window.confirm("¿Restablecer todos los datos al caso TecnoNorte precargado? Se pierde lo ingresado.")) { P.restablecer(); location.reload(); }
-  } }]);
+  var resp = P.respaldo(), acciones = [{ label: "Restablecer caso", cls: "danger", fn: function () {
+    if (window.confirm("¿Restablecer todos los datos al caso TecnoNorte precargado? Lo que hay ahora queda como respaldo y se puede restaurar.")) { P.restablecer(); location.reload(); }
+  } }];
+  if (resp) acciones.unshift({ label: "Restaurar respaldo", aria: "Volver al proyecto que había antes de la última importación o restablecimiento", fn: function () {
+    if (!window.confirm("¿Volver al proyecto respaldado el " + new Date(resp.fecha).toLocaleString("es-CL") + "? El actual pasa a ser el respaldo.")) return;
+    try { P.restaurarRespaldo(); location.reload(); } catch (e) { window.alert(e.message); }
+  } });
+  P.cabecera("index.html", acciones);
   var s = P.stats();
   $("sub").textContent = d.meta.org + " · Grupo " + P.g() + " · " + d.meta.integrantes.join(", ") + " · " + d.meta.asignatura;
   var K = $("kpis");
@@ -89,6 +103,14 @@
     var c = $(p[0]); [["Crítico", "critico"], ["Alto", "alto"], ["Medio", "medio"], ["Bajo", "bajo"]].forEach(function (n) { c.appendChild(P.kpi(p[1][n[1]], n[0], "k-" + n[1])); });
   });
   $("umbral").textContent = P.umbral();
+  var red = P.reduccion(); P.distribucion($("dist"));
+  $("reduccion").textContent = "· suma de R: " + red.inh + " → " + red.res + " (reducción del " + red.pct + " %)";
+  var qa = P.autoprueba(), okQa = qa.filter(function (c) { return c.ok; }).length;
+  $("qa").appendChild(RA.table([
+    { h: "P", cls: "num", f: function (c) { return c.p; } }, { h: "I", cls: "num", f: function (c) { return c.i; } }, { h: "Esperado", f: function (c) { return c.esperado; } },
+    { h: "Obtenido", f: function (c) { return c.obtenido; } }, { h: "Resultado", f: function (c) { return el("span", "chip " + (c.ok ? "ok" : "warn"), c.ok ? "✓ Correcto" : "✗ Distinto"); } }
+  ], qa, "Sin casos."));
+  $("qa").appendChild(el("p", "note", okQa + " de " + qa.length + " casos correctos."));
   P.mapaCalor($("mInh"), "inh"); P.mapaCalor($("mRes"), "res");
 
   var lista = d.riesgos.slice().sort(function (a, b) { return P.inh(b).r - P.inh(a).r; });
@@ -111,5 +133,6 @@
   ].forEach(function (c) { var li = el("li"); li.appendChild(el("span", "chip " + (c[0] ? "ok" : "warn"), c[0] ? "✓ Listo" : "Pendiente")); li.appendChild(document.createTextNode(" " + c[1])); ul.appendChild(li); });
 })();
 </script>
+<script src="asistente.js"></script>
 </body>
 </html>
