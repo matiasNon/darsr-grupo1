@@ -71,12 +71,21 @@
   }
   coberturaGen();
 
-  var crudGen = RA.crud({ mount: $("fGen"), prefix: "PG", sinAgregar: true, sinBorrar: true, vacio: "Sin apartados definidos.",
+  RA.crud({ mount: $("fGen"), prefix: "PG", agregar: "＋ Agregar apartado", vacio: "Sin apartados definidos.",
     fields: [
-      { k: "apartado", label: "Apartado de la política general", maxlength: 160, toForm: function (v) {
-        var inp = $("fGen").querySelector('.crud-form input[type="text"]');
-        if (inp) { inp.readOnly = true; inp.tabIndex = -1; }
-        return v;
+      { k: "k", label: "Apartado de la política general", type: "select", options: function () {
+        var g = P.d().politica.general || {};
+        return SECCIONES_GEN.map(function (s) {
+          var vacio = !String(g[s.k] || "").trim();
+          return { v: s.k, l: s.id + " · " + s.titulo + " (" + s.ambito + ")" + (vacio ? " — vacío" : "") };
+        });
+      }, req: true, toForm: function (v) {
+        var sel = $("fGen").querySelector(".crud-form select");
+        if (sel) sel.disabled = !!v;
+        if (v) return v;
+        var g = P.d().politica.general || {};
+        var libre = SECCIONES_GEN.filter(function (s) { return !String(g[s.k] || "").trim(); })[0];
+        return libre ? libre.k : SECCIONES_GEN[0].k;
       } },
       { k: "texto", label: "Texto del apartado (una regla o párrafo por línea)", type: "textarea", maxlength: 3000, req: true, toForm: function (v) {
         var ta = $("fGen").querySelector(".crud-form textarea");
@@ -90,20 +99,25 @@
       { h: "Política general", f: function (r) { return celdaPolitica(r.titulo, r.texto); } },
       { h: "Referencia normativa", f: function (r) { return r.norma; } }
     ],
+    validar: function (row, lista, editando) {
+      if (!editando && lista.some(function (x) { return x.k === row.k; })) return "Ese apartado ya está registrado; usa «Editar» en su fila para modificarlo.";
+    },
     get: function () {
       var g = P.d().politica.general || {};
-      return SECCIONES_GEN.map(function (s) {
-        return { id: s.id, k: s.k, ambito: s.ambito, titulo: s.titulo, norma: s.norma, apartado: s.id + " · " + s.titulo + " (" + s.ambito + ")", texto: g[s.k] || "" };
+      return SECCIONES_GEN.filter(function (s) {
+        return String(g[s.k] || "").trim() !== "";
+      }).map(function (s) {
+        return { id: s.id, k: s.k, ambito: s.ambito, titulo: s.titulo, norma: s.norma, texto: g[s.k] };
       });
     },
     set: function (lista) {
-      var g = P.d().politica.general;
-      lista.forEach(function (r) { if (r.k) g[r.k] = r.texto; });
+      var g = P.d().politica.general, vistos = {};
+      lista.forEach(function (r) { if (r.k) { g[r.k] = r.texto; vistos[r.k] = 1; } });
+      SECCIONES_GEN.forEach(function (s) { if (!vistos[s.k]) g[s.k] = ""; });
       P.guardar();
     },
     onChange: coberturaGen
   });
-  crudGen.toolbar.hidden = true;
 
   function cobertura() {
     var c = $("cob"); c.textContent = ""; var d = P.d();
