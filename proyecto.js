@@ -291,6 +291,7 @@ function puntajeValido(v) {
 function normalizar(o) {
   var s = P.semilla();
   if (!esObjeto(o)) o = s;
+  var dgPrevio = esObjeto(o.migracion) ? o.migracion.diagrama : undefined;  /* antes de completar con la semilla */
   ["meta", "alcance", "migracion", "verificacion", "politica"].forEach(function (k) { o[k] = Object.assign({}, s[k], esObjeto(o[k]) ? o[k] : {}); });
   ["activos", "hallazgos", "riesgos"].forEach(function (k) { if (!Array.isArray(o[k])) o[k] = s[k]; });
   ["etapas", "componentes", "responsabilidad", "evidencias"].forEach(function (k) { if (!Array.isArray(o.migracion[k])) o.migracion[k] = s.migracion[k]; });
@@ -306,7 +307,8 @@ function normalizar(o) {
   if (!esObjeto(o.posiciones.topo)) o.posiciones.topo = aplica ? s.posiciones.topo : {};
   if (!esObjeto(o.posiciones.aws)) o.posiciones.aws = {};
   /* Proyectos anteriores al diagrama AWS editable: reciben el del caso, con la red que tengan configurada. */
-  if (!esObjeto(o.migracion.diagrama)) {
+  if (!esObjeto(dgPrevio) && !aplica) o.migracion.diagrama = { grupos: [], nodos: [], enlaces: [] };  /* otro caso o proyecto vacío: sin el diagrama de TecnoNorte */
+  else if (!esObjeto(dgPrevio)) {
     var txt = JSON.stringify(s.migracion.diagrama);
     ["vpc", "subredPublica", "subredPrivada", "region"].forEach(function (k) { var v = o.migracion.arq[k]; if (typeof v === "string" && v && v !== s.migracion.arq[k]) txt = txt.split(s.migracion.arq[k]).join(v.replace(/["\\]/g, "")); });
     o.migracion.diagrama = JSON.parse(txt);
