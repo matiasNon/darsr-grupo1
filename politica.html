@@ -24,6 +24,7 @@
       <h2>1. Política general de seguridad de la información</h2>
       <p class="note">Fundamentada en ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0, Ley 21.663 (Marco de Ciberseguridad) y Ley 21.719 (Protección de Datos Personales).</p>
     </div>
+    <div id="cobGen"></div>
     <div id="fGen"></div>
   </section>
 
@@ -42,12 +43,68 @@
 (function () {
   var $ = RA.$, el = RA.el;
   P.cabecera("politica.html");
-  var T = function (k, l, r) { return { k: k, label: l, type: "textarea", rows: r || 4, req: true }; };
-  P.form({ mount: $("fGen"), guardar: "Guardar política general",
-    fields: [T("objetivo", "Objetivo"), T("alcance", "Alcance"), T("roles", "Roles y responsabilidades", 6), T("marco", "Marco normativo", 6),
-             T("lineamientos", "Lineamientos", 10), T("sanciones", "Sanciones", 5), T("revision", "Ciclo de revisión", 5)],
-    get: function () { return P.d().politica.general; }, set: function (v) { P.d().politica.general = v; P.guardar(); }
+
+  var SECCIONES_GEN = [
+    { id: "PG-01", k: "objetivo", ambito: "Gobernanza", titulo: "Objetivo", norma: "ISO/IEC 27001 cl. 5.2 · Ley 21.719" },
+    { id: "PG-02", k: "alcance", ambito: "Gobernanza", titulo: "Alcance", norma: "ISO/IEC 27001 cl. 4.3 · SGSI / AWS" },
+    { id: "PG-03", k: "roles", ambito: "Organización", titulo: "Roles y responsabilidades", norma: "ISO/IEC 27001 cl. 5.3 · NIST CSF 2.0 GV.RR" },
+    { id: "PG-04", k: "marco", ambito: "Cumplimiento", titulo: "Marco normativo", norma: "ISO 27001/27002 · NIST CSF 2.0 · Leyes 21.663 y 21.719" },
+    { id: "PG-05", k: "lineamientos", ambito: "Directrices", titulo: "Lineamientos generales", norma: "ISO/IEC 27002 A.5 / A.8 · NIST PR / DE / RC" },
+    { id: "PG-06", k: "sanciones", ambito: "Disciplinario", titulo: "Sanciones", norma: "ISO/IEC 27001 A.6.4 · Leyes 21.719, 21.663 y 21.459" },
+    { id: "PG-07", k: "revision", ambito: "Mejora continua", titulo: "Ciclo de revisión", norma: "ISO/IEC 27001 cl. 9.3 · Control de versiones" }
+  ];
+
+  function celdaPolitica(titulo, texto) {
+    var d = el("div");
+    d.appendChild(el("b", "", titulo));
+    String(texto || "").split("\n").forEach(function (l) {
+      d.appendChild(el("br"));
+      d.appendChild(el("small", "", l));
+    });
+    return d;
+  }
+
+  function coberturaGen() {
+    var c = $("cobGen"); c.textContent = ""; var g = P.d().politica.general || {};
+    var faltan = SECCIONES_GEN.filter(function (s) { return !String(g[s.k] || "").trim(); });
+    c.appendChild(el("p", "msg" + (faltan.length ? "" : " ok"), faltan.length ? "Apartados pendientes de completar: " + faltan.map(function (s) { return s.titulo; }).join(", ") : "Todos los apartados obligatorios de la política general están definidos."));
+  }
+  coberturaGen();
+
+  var crudGen = RA.crud({ mount: $("fGen"), prefix: "PG", sinAgregar: true, sinBorrar: true, vacio: "Sin apartados definidos.",
+    fields: [
+      { k: "apartado", label: "Apartado de la política general", maxlength: 160, toForm: function (v) {
+        var inp = $("fGen").querySelector('.crud-form input[type="text"]');
+        if (inp) { inp.readOnly = true; inp.tabIndex = -1; }
+        return v;
+      } },
+      { k: "texto", label: "Texto del apartado (una regla o párrafo por línea)", type: "textarea", maxlength: 3000, req: true, toForm: function (v) {
+        var ta = $("fGen").querySelector(".crud-form textarea");
+        if (ta) { ta.rows = 8; setTimeout(function () { ta.focus(); }, 0); }
+        return v;
+      } }
+    ],
+    cols: [
+      { h: "ID", f: function (r) { return r.id; } },
+      { h: "Ámbito", f: function (r) { return r.ambito; } },
+      { h: "Política general", f: function (r) { return celdaPolitica(r.titulo, r.texto); } },
+      { h: "Referencia normativa", f: function (r) { return r.norma; } }
+    ],
+    get: function () {
+      var g = P.d().politica.general || {};
+      return SECCIONES_GEN.map(function (s) {
+        return { id: s.id, k: s.k, ambito: s.ambito, titulo: s.titulo, norma: s.norma, apartado: s.id + " · " + s.titulo + " (" + s.ambito + ")", texto: g[s.k] || "" };
+      });
+    },
+    set: function (lista) {
+      var g = P.d().politica.general;
+      lista.forEach(function (r) { if (r.k) g[r.k] = r.texto; });
+      P.guardar();
+    },
+    onChange: coberturaGen
   });
+  crudGen.toolbar.hidden = true;
+
   function cobertura() {
     var c = $("cob"); c.textContent = ""; var d = P.d();
     var sin = d.riesgos.filter(function (r) { return P.inh(r).r >= 10 && !d.politica.especificas.some(function (p) { return p.riesgos.indexOf(r.id) >= 0; }); });
@@ -57,12 +114,16 @@
   RA.crud({ mount: $("crud"), prefix: "P", agregar: "＋ Agregar política específica", vacio: "Sin políticas específicas.",
     fields: [
       { k: "ambito", label: "Ámbito", type: "select", options: ["On premise", "On cloud"] }, { k: "titulo", label: "Título", maxlength: 160, req: true },
-      { k: "texto", label: "Texto de la política (una regla por línea)", type: "textarea", maxlength: 5000, req: true },
+      { k: "texto", label: "Texto de la política (una regla por línea)", type: "textarea", maxlength: 5000, req: true, toForm: function (v) {
+        var ta = $("crud").querySelector(".crud-form textarea");
+        if (ta) ta.rows = 8;
+        return v;
+      } },
       { k: "riesgos", label: "Riesgos que mitiga", type: "checks", options: P.opcionesRiesgos, req: true }
     ],
     cols: [
       { h: "ID", f: function (r) { return r.id; } }, { h: "Ámbito", f: function (r) { return r.ambito; } },
-      { h: "Política", f: function (r) { var d = el("div"); d.appendChild(el("b", "", r.titulo)); r.texto.split("\n").forEach(function (l) { d.appendChild(el("br")); d.appendChild(el("small", "", l)); }); return d; } },
+      { h: "Política", f: function (r) { return celdaPolitica(r.titulo, r.texto); } },
       { h: "Riesgos que mitiga", f: function (r) { return r.riesgos.join(", "); } }
     ],
     get: function () { return P.d().politica.especificas; }, set: function (l) { P.d().politica.especificas = l; P.guardar(); }, onChange: cobertura
