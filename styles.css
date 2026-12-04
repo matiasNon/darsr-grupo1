@@ -2180,3 +2180,11 @@ ul.list li {
 @media (max-width: 960px) { #top:empty { min-height: 156px; } }
 @media (max-width: 640px) { #top:empty { min-height: 217px; } }
 @media print { #top:empty { display: none; min-height: 0; } }
+
+/* Capturas de evidencias: miniatura en Migración y galería en el documento técnico */
+.ev-thumb { display: block; width: 120px; height: 68px; object-fit: cover; object-position: top left; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); }
+.galeria { display: grid; gap: 14px; margin-top: 8px; }
+.galeria figure.captura { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); break-inside: avoid; page-break-inside: avoid; }
+.galeria figure.captura img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+.galeria figcaption { margin-top: 6px; font-size: .85em; color: var(--muted); }
+@media print { .galeria figure.captura { break-inside: avoid; page-break-inside: avoid; background: #fff; } .galeria figcaption { color: #333; } }

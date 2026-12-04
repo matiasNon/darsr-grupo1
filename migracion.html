@@ -124,13 +124,22 @@
       { k: "etapa", label: "Etapa", type: "select", options: function () { return P.d().migracion.etapas.map(function (e) { return { v: e.id, l: e.id + " · " + e.nombre }; }); }, req: true },
       { k: "tipo", label: "Tipo de evidencia", type: "select", options: ["Identificador de recurso", "Regla configurada", "Captura de pantalla", "Comando y salida"] },
       { k: "descripcion", label: "Descripción", type: "textarea", req: true }, { k: "referencia", label: "Identificador del recurso o archivo de la captura", req: true },
+      { k: "captura", label: "Captura (opcional): imagen dentro de evidencias/", placeholder: "evidencias/aws/01-vpc.png", maxlength: 200 },
       { k: "fecha", label: "Fecha", type: "date" }
     ],
     cols: [
       { h: "ID", f: function (r) { return r.id; } }, { h: "Etapa", f: function (r) { return r.etapa; } }, { h: "Tipo", f: function (r) { return r.tipo; } },
-      { h: "Descripción", f: function (r) { return r.descripcion; } }, { h: "Referencia", f: function (r) { return r.referencia; } }, { h: "Fecha", f: function (r) { return r.fecha || "—"; } }
+      { h: "Descripción", f: function (r) { return r.descripcion; } }, { h: "Referencia", f: function (r) { return r.referencia; } },
+      { h: "Captura", f: function (r) {
+        var c = P.captura(r); if (!c) return "—";
+        var a = el("a"), im = el("img", "ev-thumb"); a.href = c; a.target = "_blank"; a.rel = "noopener"; a.title = "Abrir captura de " + r.id;
+        im.src = c; im.alt = "Captura de " + r.id; im.loading = "lazy"; a.appendChild(im); return a; } },
+      { h: "Fecha", f: function (r) { return r.fecha || "—"; } }
     ],
-    validar: function (row) { if (/(pass|clave|contrase|secret|AKIA)[^\s]*\s*[:=]/i.test(row.descripcion + " " + row.referencia)) return "No registres claves ni credenciales en las evidencias."; },
+    validar: function (row) {
+      if (/(pass|clave|contrase|secret|AKIA)[^\s]*\s*[:=]/i.test(row.descripcion + " " + row.referencia)) return "No registres claves ni credenciales en las evidencias.";
+      if (row.captura && !P.captura(row)) return "La captura debe ser una imagen .png o .jpg dentro de la carpeta evidencias/ del sitio.";
+    },
     get: function () { return P.d().migracion.evidencias; }, set: function (l) { P.d().migracion.evidencias = l; P.guardar(); }, onChange: kpis
   });
 })();

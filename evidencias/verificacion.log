@@ -1,4 +1,4 @@
-Verificación DARSR grupo 1 · 2026-12-04 00:37 -0300 · objetivo https://35.171.15.192
+Verificación DARSR grupo 1 · 2026-12-04 01:06 -0300 · objetivo https://darsr-g1.academiafightclub.cl
 
 ===== V-20 · Recuento de datos migrados frente al script original =====
 $ SELECT COUNT(*) productos, clientes id<=6, pedidos id<=4 (datos del script)
@@ -38,19 +38,19 @@ V-04 → Aprobada
 ===== V-05 · HTTPS =====
 $ curl -I http://EIP/
 HTTP/1.1 301 Moved Permanently
-Date: Fri, 04 Dec 2026 03:37:55 GMT
+Date: Fri, 04 Dec 2026 04:07:28 GMT
 Server: Apache
-Location: https://35.171.15.192/
+Location: https://darsr-g1.academiafightclub.cl/
 Content-Type: text/html; charset=iso-8859-1
 
-$ curl -kI https://EIP/ (cabeceras)
+$ curl -I https://darsr-g1.academiafightclub.cl/ (sin -k: falla si el certificado no es válido)
 HTTP/1.1 200 OK
-Date: Fri, 04 Dec 2026 03:37:55 GMT
+Date: Fri, 04 Dec 2026 04:07:28 GMT
 Server: Apache
 Expires: Thu, 19 Nov 1981 08:52:00 GMT
 Cache-Control: no-store, no-cache, must-revalidate
 Pragma: no-cache
-Set-Cookie: PHPSESSID=5ne03bd9m2akfegp582h5sug4d; path=/; secure; HttpOnly; SameSite=Lax
+Set-Cookie: PHPSESSID=mp7trsvu2amnvkbte45rjgtd36; path=/; secure; HttpOnly; SameSite=Lax
 Strict-Transport-Security: max-age=31536000
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
@@ -58,8 +58,16 @@ Referrer-Policy: no-referrer
 Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'
 Content-Type: text/html; charset=UTF-8
 
+$ Certificado presentado por el servidor
+subject=CN=darsr-g1.academiafightclub.cl
+issuer=C=US, O=Let's Encrypt, CN=YE2
+notAfter=Mar  4 03:05:12 2027 GMT
+$ Renovación automática del certificado
+active
+    Domains: darsr-g1.academiafightclub.cl
+    Expiry Date: 2027-03-04 03:05:12+00:00 (VALID: 89 days)
 $ nmap --script ssl-enum-ciphers -p 443 <IP elástica>
-Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-04 00:38 -0300
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-04 01:07 -0300
 Nmap scan report for ec2-35-171-15-192.compute-1.amazonaws.com (35.171.15.192)
 Host is up (0.14s latency).
 
@@ -68,26 +76,13 @@ PORT    STATE SERVICE
 | ssl-enum-ciphers: 
 |   TLSv1.2: 
 |     ciphers: 
-|       TLS_DHE_RSA_WITH_AES_128_CBC_SHA (dh 2048) - A
-|       TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 (dh 2048) - A
-|       TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 (dh 2048) - A
-|       TLS_DHE_RSA_WITH_AES_256_CBC_SHA (dh 2048) - A
-|       TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 (dh 2048) - A
-|       TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 (dh 2048) - A
-|       TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (dh 2048) - A
-|       TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA (secp256r1) - A
-|       TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 (secp256r1) - A
-|       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (secp256r1) - A
-|       TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA (secp256r1) - A
-|       TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 (secp256r1) - A
-|       TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (secp256r1) - A
-|       TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (secp256r1) - A
-|       TLS_RSA_WITH_AES_128_CBC_SHA (rsa 2048) - A
-|       TLS_RSA_WITH_AES_128_CBC_SHA256 (rsa 2048) - A
-|       TLS_RSA_WITH_AES_128_GCM_SHA256 (rsa 2048) - A
-|       TLS_RSA_WITH_AES_256_CBC_SHA (rsa 2048) - A
-|       TLS_RSA_WITH_AES_256_CBC_SHA256 (rsa 2048) - A
-|       TLS_RSA_WITH_AES_256_GCM_SHA384 (rsa 2048) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256 (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384 (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 (secp256r1) - A
 |     compressors: 
 |       NULL
 |     cipher preference: client
@@ -100,15 +95,15 @@ PORT    STATE SERVICE
 |     cipher preference: client
 |_  least strength: A
 
-Nmap done: 1 IP address (1 host up) scanned in 8.21 seconds
-HTTP → 301 https://35.171.15.192/index.php | HSTS: 1 | versiones TLS aceptadas: TLSv1.2 TLSv1.3 
+Nmap done: 1 IP address (1 host up) scanned in 4.88 seconds
+HTTP → 301 https://darsr-g1.academiafightclub.cl/index.php | HSTS: 1 | versiones TLS aceptadas: TLSv1.2 TLSv1.3 | certificado válido sin -k: sí | emisor: Let's Encrypt | vence: Mar  4 03:05:12 2027 GMT | renovación: active
 V-05 → Aprobada
 
 ===== V-06 · Base de datos desde Internet =====
 $ IP pública de la instancia de BD
 10.1.2.10	None
 $ nmap -sT -Pn -p 22,3306,33060 <IP elástica> (desde Internet)
-Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-04 00:38 -0300
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-04 01:07 -0300
 Nmap scan report for ec2-35-171-15-192.compute-1.amazonaws.com (35.171.15.192)
 Host is up (0.13s latency).
 
@@ -117,14 +112,14 @@ PORT      STATE    SERVICE
 3306/tcp  filtered mysql
 33060/tcp filtered mysqlx
 
-Nmap done: 1 IP address (1 host up) scanned in 2.37 seconds
+Nmap done: 1 IP address (1 host up) scanned in 2.36 seconds
 V-06 → Aprobada
 
 ===== V-07 · Superficie del servidor web =====
 $ nmap -sT -Pn --open -p 1-1024,3306,8080,8443 <IP elástica>
-Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-04 00:38 -0300
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-04 01:08 -0300
 Nmap scan report for ec2-35-171-15-192.compute-1.amazonaws.com (35.171.15.192)
-Host is up (0.13s latency).
+Host is up (0.14s latency).
 Not shown: 1024 filtered tcp ports (no-response)
 Some closed ports may be reported as filtered due to --defeat-rst-ratelimit
 PORT    STATE SERVICE
@@ -132,7 +127,7 @@ PORT    STATE SERVICE
 80/tcp  open  http
 443/tcp open  https
 
-Nmap done: 1 IP address (1 host up) scanned in 9.72 seconds
+Nmap done: 1 IP address (1 host up) scanned in 9.77 seconds
 Puertos abiertos vistos desde la IP de administración: 22 80 443 | SSH permitido solo desde: IP-ADMIN/32 | sshd: permitrootlogin no passwordauthentication no 
 V-07 → Aprobada
 
@@ -155,7 +150,7 @@ V-08 → Aprobada
 
 ===== V-09 · CloudTrail =====
 $ Estado del trail
-True	2026-12-04T00:37:55.466000-03:00
+True	2026-12-04T01:08:41.175000-03:00
 $ Eventos de CloudTrail sobre sg-db (creación y reglas)
 2026-12-02T16:53:53-03:00	RunInstances	user4897339=Matias_Nonque
 2026-12-02T16:53:01-03:00	AuthorizeSecurityGroupIngress	user4897339=Matias_Nonque
@@ -167,14 +162,14 @@ $ Eventos de CloudTrail sobre la instancia web
 2026-12-03T21:19:02-03:00	StopInstances	exec6930416
 2026-12-03T19:45:10-03:00	StartInstances	exec6930416
 2026-12-03T18:47:16-03:00	ModifyInstanceAttribute	resource
-Trail registrando: True | eventos sobre sg-db: 4 | archivos de registro entregados al bucket: 869
+Trail registrando: True | eventos sobre sg-db: 4 | archivos de registro entregados al bucket: 931
 V-09 → Aprobada
 
 ===== V-10 · Cifrado en reposo y operatividad extremo a extremo =====
 $ Volúmenes EBS
 vol-0c60a271cbf5a631e	i-050ca963ed675c9e5	10	True
 vol-04ab00fd019a4e351	i-0fca9748a9e8dd0f5	10	True
-Volúmenes cifrados: 2 de 2 | catálogo: 8 productos | carrito: 1 | pedido registrado: N° 11 | en la BD con cliente y detalle: 1 | fila N° 11 en el admin: 1 | stock del producto 2: 24 → 23
+Volúmenes cifrados: 2 de 2 | catálogo: 8 productos | carrito: 1 | pedido registrado: N° 12 | en la BD con cliente y detalle: 1 | fila N° 12 en el admin: 1 | stock del producto 2: 23 → 22
 V-10 → Aprobada
 
 ===== V-11 · Credenciales en el código y en el repositorio =====
@@ -199,9 +194,9 @@ V-12 → Aprobada
 
 ===== V-13 · Sesión y CSRF =====
 $ Set-Cookie
-Set-Cookie: PHPSESSID=f9ba3oe46avajr8189pfgtmfeu; path=/; secure; HttpOnly; SameSite=Lax
+Set-Cookie: PHPSESSID=vq5c37ebrk1uqb5nd1udslr9aj; path=/; secure; HttpOnly; SameSite=Lax
 POST carrito sin token: 400 | con token falso: 400
-Compra con correo de 114 caracteres: rechazada con aviso: 1 | stock del producto 3: 50 → 50 | pedidos: 11 → 11
+Compra con correo de 114 caracteres: rechazada con aviso: 1 | stock del producto 3: 50 → 50 | pedidos: 12 → 12
 V-13 → Aprobada
 
 ===== V-14 · Mensajes de error =====
@@ -210,23 +205,23 @@ V-14 → Aprobada
 
 ===== V-15 · Registros =====
 $ Últimos accesos en Apache (tienda_access.log)
-IP-ADMIN - - [04/Dec/2026:03:40:40 +0000] "POST /checkout.php HTTP/1.1" 200 1801 "-" "curl/8.19.0"
-IP-ADMIN - - [04/Dec/2026:03:40:50 +0000] "GET / HTTP/1.1" 503 23 "-" "curl/8.19.0"
-IP-ADMIN - - [04/Dec/2026:03:40:56 +0000] "GET / HTTP/1.1" 200 4724 "-" "curl/8.19.0"
+IP-ADMIN - - [04/Dec/2026:04:10:06 +0000] "POST /checkout.php HTTP/1.1" 200 1801 "-" "curl/8.19.0"
+IP-ADMIN - - [04/Dec/2026:04:10:16 +0000] "GET / HTTP/1.1" 503 23 "-" "curl/8.19.0"
+IP-ADMIN - - [04/Dec/2026:04:10:22 +0000] "GET / HTTP/1.1" 200 4724 "-" "curl/8.19.0"
 $ Error registrado en el servidor durante V-14
-[03-Dec-2026 22:56:10 UTC] tienda: error de conexion a la BD: Connection refused
 [04-Dec-2026 03:40:50 UTC] tienda: error de conexion a la BD: Connection refused
+[04-Dec-2026 04:10:16 UTC] tienda: error de conexion a la BD: Connection refused
 $ Accesos SSH (journal)
 Dec 04 03:36:51 ip-10-1-1-10.ec2.internal sshd-session[2299]: Accepted publickey for ec2-user from IP-ADMIN port 54728 ssh2: ED25519 SHA256:aYacxvNo4cp6dfB3nJ9BLeivwZWJKeEYz+HJeY2FQHI
 Dec 04 03:36:53 ip-10-1-1-10.ec2.internal sshd-session[2340]: Accepted publickey for ec2-user from IP-ADMIN port 59730 ssh2: ED25519 SHA256:aYacxvNo4cp6dfB3nJ9BLeivwZWJKeEYz+HJeY2FQHI
 Dec 04 03:37:09 ip-10-1-1-10.ec2.internal sshd-session[2376]: Accepted publickey for ec2-user from IP-ADMIN port 59736 ssh2: ED25519 SHA256:aYacxvNo4cp6dfB3nJ9BLeivwZWJKeEYz+HJeY2FQHI
-Peticiones a admin.php registradas: 31 | accesos SSH registrados: 35 | CloudTrail: True
+Peticiones a admin.php registradas: 35 | accesos SSH registrados: 83 | CloudTrail: True
 V-15 → Aprobada
 
 ===== V-16 · Respaldo y restauración =====
 $ mysqldump y restauración en una base de prueba
-original	13	11
-restaurada	13	11
+original	14	12
+restaurada	14	12
 Snapshot snap-0b5c245e8c950b5c0 del volumen vol-0c60a271cbf5a631e (cifrado: True) | restauración coincide: 1
 V-16 → Aprobada
 

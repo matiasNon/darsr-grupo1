@@ -114,6 +114,18 @@
   h3(s7, "Evidencias de la implementación");
   tabla(s7, [C("ID", function (r) { return r.id; }), C("Etapa", function (r) { return r.etapa; }), C("Tipo", function (r) { return r.tipo; }), C("Descripción", function (r) { return r.descripcion; }), C("Referencia", function (r) { return r.referencia; })], d.migracion.evidencias, "Aún no se registran evidencias.");
 
+  var caps = d.migracion.evidencias.filter(function (r) { return P.captura(r); });
+  if (caps.length) {
+    h3(s7, "Capturas de la implementación");
+    var gal = el("div", "galeria");
+    caps.forEach(function (r) {
+      var fig = el("figure", "captura"), im = el("img");
+      im.src = P.captura(r); im.alt = "Captura de " + r.id;
+      fig.appendChild(im); fig.appendChild(el("figcaption", "", r.id + " · " + r.descripcion)); gal.appendChild(fig);
+    });
+    s7.appendChild(gal);
+  }
+
   /* 8. Verificación */
   var s8 = sec("8. Verificación: resultados de pruebas y riesgo residual");
   h3(s8, "Resultados de las pruebas");

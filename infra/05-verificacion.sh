@@ -7,7 +7,7 @@
 set -uo pipefail
 : "${IDS:?}"; : "${SECRETOS:?}"; : "${SSHCFG:?}"; : "${OUT:?}"; : "${REPO:?}"
 . "$IDS"; . "$SECRETOS"
-G=1; U="https://$EIP"; C=(-sk --max-time 20)
+G=1; DOMINIO="${DOMINIO:-$EIP}"; U="https://$DOMINIO"; C=(-sk --max-time 20)
 S() { ssh -F "$SSHCFG" "$@"; }
 ACCT=$(aws sts get-caller-identity --query Account --output text)
 ADMIN_IP=$(curl -s --max-time 10 https://checkip.amazonaws.com | tr -d '[:space:]')
@@ -61,13 +61,19 @@ nota "/backup/config.php.bak: $B1 | /backup/: $B2 | /config.php.bak: $B3 | /conf
 
 titulo "V-05 · HTTPS"
 cmd "curl -I http://EIP/" curl -sI --max-time 15 "http://$EIP/"
-cmd "curl -kI https://EIP/ (cabeceras)" curl -skI --max-time 15 "$U/"
+cmd "curl -I https://$DOMINIO/ (sin -k: falla si el certificado no es válido)" curl -sI --max-time 15 "https://$DOMINIO/"
+cmd "Certificado presentado por el servidor" sh -c "echo | openssl s_client -connect $EIP:443 -servername $DOMINIO 2>/dev/null | openssl x509 -noout -subject -issuer -enddate"
+cmd "Renovación automática del certificado" S web "systemctl is-active certbot-renew.timer; sudo certbot certificates 2>/dev/null | grep -E 'Domains|Expiry'"
 R1=$(curl -s -o /dev/null --max-time 15 -w '%{http_code} %{redirect_url}' "http://$EIP/index.php")
 HS=$(curl -skI --max-time 15 "$U/" | grep -ci "^strict-transport-security")
+VAL=$(curl -s -o /dev/null --max-time 15 -w '%{ssl_verify_result}' "https://$DOMINIO/")
+EMI=$(echo | openssl s_client -connect "$EIP:443" -servername "$DOMINIO" 2>/dev/null | openssl x509 -noout -issuer | sed -E 's/.*O ?= ?([^,]+).*/\1/')
+VENCE=$(echo | openssl s_client -connect "$EIP:443" -servername "$DOMINIO" 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+REN=$(S web "systemctl is-active certbot-renew.timer")
 cmd "nmap --script ssl-enum-ciphers -p 443 <IP elástica>" wsl.exe -d kali-linux -- nmap -Pn -sT --script ssl-enum-ciphers -p 443 "$EIP"
 TLS=$(wsl.exe -d kali-linux -- nmap -Pn -sT --script ssl-enum-ciphers -p 443 "$EIP" | grep -oE 'TLSv1\.[0-3]' | sort -u | tr '\n' ' ')
-nota "HTTP → $R1 | HSTS: $HS | versiones TLS aceptadas: $TLS"
-[[ "$R1" == "301 https://"* ]] && [ "$HS" = 1 ] && [ "$TLS" = "TLSv1.2 TLSv1.3 " ]; res V-05 $? "HTTP 80 redirige con 301 a HTTPS; HTTPS con TLS 1.2/1.3 (TLS 1.1 rechazado) y cabecera HSTS enviada. Certificado autofirmado para la IP elástica: cifra el tráfico, pero el navegador muestra advertencia y no aplica HSTS (no lo hace con direcciones IP ni con certificados no confiables); HSTS tendrá efecto con un dominio y un certificado de una CA pública (control en curso, R-G1-06)."
+nota "HTTP → $R1 | HSTS: $HS | versiones TLS aceptadas: $TLS| certificado válido sin -k: $([ "$VAL" = 0 ] && echo sí || echo no) | emisor: $EMI | vence: $VENCE | renovación: $REN"
+[[ "$R1" == "301 https://$DOMINIO/"* ]] && [ "$HS" = 1 ] && [ "$TLS" = "TLSv1.2 TLSv1.3 " ] && [ "$VAL" = 0 ] && [ "$REN" = active ]; res V-05 $? "HTTP 80 redirige con 301 a https://$DOMINIO (registro DNS A hacia la IP elástica). Certificado de $EMI válido para el dominio (verificado sin ignorar errores; vence $VENCE y se renueva solo con certbot-renew.timer). TLS 1.2/1.3 (TLS 1.1 rechazado) y HSTS de 1 año, que el navegador aplica por tratarse de un dominio con certificado confiable."
 
 titulo "V-06 · Base de datos desde Internet"
 cmd "IP pública de la instancia de BD" aws ec2 describe-instances --instance-ids "$DB" --query 'Reservations[0].Instances[0].{privada:PrivateIpAddress,publica:PublicIpAddress}' --output text

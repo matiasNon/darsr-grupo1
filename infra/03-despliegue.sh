@@ -4,6 +4,8 @@
 #    escucha solo en 10.1.2.10, restaura darsr_g1 y crea un usuario de aplicación con privilegios mínimos.
 #  - Web (subred pública): Apache 2.4 + PHP 8.3 + mod_ssl, HTTPS con redirección desde HTTP, cabeceras de
 #    seguridad, panel admin con usuario y clave, credenciales de la BD fuera del código y sin backup/.
+#  - Certificado: si DOMINIO (en ids.env) tiene un registro DNS A hacia la IP elástica, se emite uno de
+#    Let's Encrypt (validación HTTP-01, cuenta sin correo, renovación automática); si no, autofirmado para la IP.
 # Las claves se generan aquí, viajan solo por SSH (entrada estándar, nunca en la línea de comandos)
 # y se guardan únicamente en $SECRETOS, fuera del repositorio.
 # Uso: IDS=<ids.env> SECRETOS=<archivo privado> SSHCFG=<config ssh con los hosts «web» y «bd»> ./03-despliegue.sh
@@ -11,6 +13,7 @@ set -euo pipefail
 : "${IDS:?Falta IDS}"; : "${SECRETOS:?Falta SECRETOS}"; : "${SSHCFG:?Falta SSHCFG}"
 . "$IDS"
 G=1
+DOMINIO="${DOMINIO:-$EIP}"
 D="$(cd "$(dirname "$0")" && pwd)/tienda"
 S() { ssh -F "$SSHCFG" "$@"; }
 
@@ -86,11 +89,22 @@ echo "== Web: certificado TLS y Apache"
 S web "sudo test -f /etc/pki/tls/private/tienda.key || sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
   -subj '/O=TecnoNorte/CN=$EIP' -addext 'subjectAltName=IP:$EIP' \
   -keyout /etc/pki/tls/private/tienda.key -out /etc/pki/tls/certs/tienda.crt 2>/dev/null; sudo chmod 600 /etc/pki/tls/private/tienda.key"
-sed "s/@IP@/$EIP/g" "$D/tienda.conf" | S web 'sudo tee /etc/httpd/conf.d/tienda.conf >/dev/null'
-S web "sudo sed -i '/<VirtualHost _default_:443>/,/<\/VirtualHost>/d' /etc/httpd/conf.d/ssl.conf
+sed -e "s/@IP@/$EIP/g" -e "s/@DOMINIO@/$DOMINIO/g" "$D/tienda.conf" | S web 'sudo tee /etc/httpd/conf.d/tienda.conf >/dev/null'
+S web "sudo install -d -m 755 /var/www/acme
+sudo sed -i '/<VirtualHost _default_:443>/,/<\/VirtualHost>/d' /etc/httpd/conf.d/ssl.conf
 sudo rm -f /etc/httpd/conf.d/welcome.conf /etc/httpd/conf.d/autoindex.conf
 sudo apachectl configtest 2>&1 | tail -1
 sudo systemctl enable -q php-fpm httpd && sudo systemctl restart php-fpm httpd"
+
+if [ "$DOMINIO" != "$EIP" ]; then
+  echo "== Web: certificado de Let's Encrypt para $DOMINIO"
+  S web "sudo dnf -q -y install certbot
+sudo certbot certonly --webroot -w /var/www/acme -d $DOMINIO --non-interactive --agree-tos   --register-unsafely-without-email --keep-until-expiring --deploy-hook 'systemctl reload httpd'
+sudo ln -sfn /etc/letsencrypt/live/$DOMINIO/fullchain.pem /etc/pki/tls/certs/tienda.crt
+sudo ln -sfn /etc/letsencrypt/live/$DOMINIO/privkey.pem /etc/pki/tls/private/tienda.key
+sudo systemctl enable -q --now certbot-renew.timer
+sudo apachectl configtest 2>&1 | tail -1 && sudo systemctl reload httpd"
+fi
 
 echo "== SSH endurecido en ambos servidores (solo clave, sin root)"
 for h in web bd; do
@@ -106,4 +120,4 @@ done
 
 echo "== Prueba rápida desde el propio servidor web"
 S web "curl -sk https://localhost/ | grep -o 'Router WiFi 6' | head -1"
-echo "Despliegue terminado: https://$EIP/  (usuario y clave del panel en $SECRETOS)"
+echo "Despliegue terminado: https://$DOMINIO/  (usuario y clave del panel en $SECRETOS)"

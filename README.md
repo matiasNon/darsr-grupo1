@@ -10,7 +10,7 @@ Aplicación web estática (HTML + JavaScript sin dependencias) que reemplaza al 
 | Sistema | `https://darsr-grupo1.pages.dev` |
 | Repositorio | `https://github.com/matiasNon/darsr-grupo1` |
 | Datos del proyecto | [`data/proyecto-grupo1.json`](data/proyecto-grupo1.json) |
-| Tienda migrada a AWS | `https://35.171.15.192/` (certificado autofirmado; disponible mientras el AWS Academy Learner Lab está iniciado) |
+| Tienda migrada a AWS | https://darsr-g1.academiafightclub.cl (certificado de Let's Encrypt; disponible mientras el AWS Academy Learner Lab está iniciado) |
 
 ## Módulos
 

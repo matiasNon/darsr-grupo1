@@ -550,7 +550,7 @@
         "A.8.20"
       ],
       "responsable": "Administrador de la tienda",
-      "estadoControl": "En curso",
+      "estadoControl": "Implementado",
       "nuevoTratamiento": ""
     },
     {
@@ -944,7 +944,7 @@
       "vpc": "10.1.0.0/16",
       "subredPublica": "10.1.1.0/24",
       "subredPrivada": "10.1.2.0/24",
-      "descripcion": "VPC con dos subredes: la pública aloja el servidor web (Apache + PHP) con Internet Gateway y la privada aloja la base de datos sin IP pública. El tráfico a la BD sólo se permite desde el Security Group del servidor web. La subred privada no tiene salida a Internet: instala paquetes por un endpoint de S3 (sin NAT Gateway). Tienda migrada: https://35.171.15.192"
+      "descripcion": "VPC con dos subredes: la pública aloja el servidor web (Apache + PHP) con Internet Gateway y la privada aloja la base de datos sin IP pública. El tráfico a la BD sólo se permite desde el Security Group del servidor web. La subred privada no tiene salida a Internet: instala paquetes por un endpoint de S3 (sin NAT Gateway). Tienda migrada: https://darsr-g1.academiafightclub.cl (registro DNS A hacia la IP elástica 35.171.15.192; certificado de Let's Encrypt con renovación automática)."
     },
     "componentes": [
       {
@@ -1099,7 +1099,8 @@
         "tipo": "Identificador de recurso",
         "descripcion": "VPC 10.1.0.0/16 con resolución DNS habilitada.",
         "referencia": "vpc-05fe1c385ec9411b8",
-        "fecha": "2026-12-02"
+        "fecha": "2026-12-02",
+        "captura": "evidencias/aws/01-vpc-mapa-de-recursos.png"
       },
       {
         "id": "EV-04",
@@ -1123,7 +1124,8 @@
         "tipo": "Regla configurada",
         "descripcion": "sg-web: 80 y 443 desde 0.0.0.0/0; 22 solo desde la IP de administración /32.",
         "referencia": "sg-02ff0503906242b24",
-        "fecha": "2026-12-02"
+        "fecha": "2026-12-02",
+        "captura": "evidencias/aws/03-sg-web-reglas.png"
       },
       {
         "id": "EV-07",
@@ -1131,7 +1133,8 @@
         "tipo": "Regla configurada",
         "descripcion": "sg-db: 3306 y 22 solo desde sg-web, sin rangos IP; la instancia de BD no tiene IP pública.",
         "referencia": "sg-05db269c77d166109",
-        "fecha": "2026-12-02"
+        "fecha": "2026-12-02",
+        "captura": "evidencias/aws/02-sg-db-reglas.png"
       },
       {
         "id": "EV-08",
@@ -1139,7 +1142,8 @@
         "tipo": "Identificador de recurso",
         "descripcion": "EC2 web t3.micro (10.1.1.10, IP elástica 35.171.15.192) y EC2 BD t3.micro (10.1.2.10, sin IP pública); Amazon Linux 2023, IMDSv2 obligatorio, acceso SSH solo con clave ed25519.",
         "referencia": "i-0fca9748a9e8dd0f5 · i-050ca963ed675c9e5 · eipalloc-0d1d2a158009d2dae",
-        "fecha": "2026-12-02"
+        "fecha": "2026-12-02",
+        "captura": "evidencias/aws/04-ec2-instancias.png"
       },
       {
         "id": "EV-09",
@@ -1147,7 +1151,8 @@
         "tipo": "Identificador de recurso",
         "descripcion": "Volúmenes EBS gp3 de 10 GB cifrados en ambas instancias.",
         "referencia": "vol-04ab00fd019a4e351 · vol-0c60a271cbf5a631e",
-        "fecha": "2026-12-02"
+        "fecha": "2026-12-02",
+        "captura": "evidencias/aws/05-ebs-cifrado.png"
       },
       {
         "id": "EV-10",
@@ -1163,7 +1168,8 @@
         "tipo": "Captura de pantalla",
         "descripcion": "Catálogo de la tienda migrada servido por HTTPS y leído desde la base de datos privada.",
         "referencia": "evidencias/tienda-catalogo.png",
-        "fecha": "2026-12-03"
+        "fecha": "2026-12-03",
+        "captura": "evidencias/tienda-catalogo.png"
       },
       {
         "id": "EV-12",
@@ -1171,7 +1177,8 @@
         "tipo": "Captura de pantalla",
         "descripcion": "Panel de administración accesible solo con usuario y contraseña (Basic sobre HTTPS); sin credenciales responde 401.",
         "referencia": "evidencias/tienda-admin-autenticado.png",
-        "fecha": "2026-12-03"
+        "fecha": "2026-12-03",
+        "captura": "evidencias/tienda-admin-autenticado.png"
       },
       {
         "id": "EV-13",
@@ -1179,13 +1186,14 @@
         "tipo": "Captura de pantalla",
         "descripcion": "El respaldo backup/config.php.bak ya no existe en el sitio: responde 404.",
         "referencia": "evidencias/tienda-backup-404.png",
-        "fecha": "2026-12-03"
+        "fecha": "2026-12-03",
+        "captura": "evidencias/tienda-backup-404.png"
       },
       {
         "id": "EV-14",
         "etapa": "E-06",
         "tipo": "Regla configurada",
-        "descripcion": "Apache: HTTP→HTTPS (301), TLS 1.2/1.3, HSTS, nosniff, X-Frame-Options DENY y CSP; bloqueo de .bak, .sql, .ini y .log. Credenciales de la BD en /etc/tienda/db.ini (640 root:apache), consultas preparadas y token CSRF.",
+        "descripcion": "Apache: HTTP→HTTPS (301) hacia darsr-g1.academiafightclub.cl con certificado de Let's Encrypt (validación HTTP-01, renovación automática), TLS 1.2/1.3, HSTS, nosniff, X-Frame-Options DENY y CSP; bloqueo de .bak, .sql, .ini y .log. Credenciales de la BD en /etc/tienda/db.ini (640 root:apache), consultas preparadas y token CSRF.",
         "referencia": "infra/tienda/tienda.conf · infra/tienda/web/config.php",
         "fecha": "2026-12-03"
       },
@@ -1195,7 +1203,8 @@
         "tipo": "Identificador de recurso",
         "descripcion": "CloudTrail multirregión con validación de integridad de archivos; registros en bucket S3 privado, cifrado y solo HTTPS.",
         "referencia": "darsr-g1-trail · bucket darsr-g1-cloudtrail-<cuenta>",
-        "fecha": "2026-12-03"
+        "fecha": "2026-12-03",
+        "captura": "evidencias/aws/06-cloudtrail-trail.png"
       },
       {
         "id": "EV-16",
@@ -1203,7 +1212,8 @@
         "tipo": "Comando y salida",
         "descripcion": "lookup-events muestra CreateSecurityGroup, AuthorizeSecurityGroupIngress, RunInstances y AssociateAddress hechos por el grupo, con fecha y usuario.",
         "referencia": "evidencias/verificacion.log (V-09)",
-        "fecha": "2026-12-03"
+        "fecha": "2026-12-03",
+        "captura": "evidencias/aws/07-cloudtrail-eventos.png"
       },
       {
         "id": "EV-17",
@@ -1268,10 +1278,10 @@
       {
         "id": "V-05",
         "riesgo": "R-G1-06",
-        "prueba": "Acceso por HTTPS, redirección desde HTTP y cabecera HSTS",
-        "herramienta": "curl -I / SSL Labs",
+        "prueba": "Acceso por HTTPS con certificado válido, redirección desde HTTP y cabecera HSTS",
+        "herramienta": "curl -I / openssl s_client / nmap",
         "resultado": "Aprobada",
-        "evidencia": "HTTP 80 redirige con 301 a HTTPS; HTTPS con TLS 1.2/1.3 (TLS 1.1 rechazado) y cabecera HSTS enviada. Certificado autofirmado para la IP elástica: cifra el tráfico, pero el navegador muestra advertencia y no aplica HSTS (no lo hace con direcciones IP ni con certificados no confiables); HSTS tendrá efecto con un dominio y un certificado de una CA pública (control en curso, R-G1-06).",
+        "evidencia": "HTTP 80 redirige con 301 a https://darsr-g1.academiafightclub.cl (registro DNS A hacia la IP elástica). Certificado de Let's Encrypt válido para el dominio (verificado sin ignorar errores; vence Mar  4 03:05:12 2027 GMT y se renueva solo con certbot-renew.timer). TLS 1.2/1.3 (TLS 1.1 rechazado) y HSTS de 1 año, que el navegador aplica por tratarse de un dominio con certificado confiable.",
         "pr": 2,
         "ir": 4
       },
@@ -1321,7 +1331,7 @@
         "prueba": "Validar volúmenes EBS cifrados y operatividad extremo a extremo (catálogo, carrito, pedido)",
         "herramienta": "Consola AWS / navegador",
         "resultado": "Aprobada",
-        "evidencia": "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° 11 registrado en darsr_g1 con su cliente y detalle, stock descontado (24 → 23) y ese mismo pedido visible en el panel admin autenticado (se busca por su número, no por pedidos de pruebas anteriores).",
+        "evidencia": "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° 12 registrado en darsr_g1 con su cliente y detalle, stock descontado (23 → 22) y ese mismo pedido visible en el panel admin autenticado (se busca por su número, no por pedidos de pruebas anteriores).",
         "pr": 2,
         "ir": 4
       },
