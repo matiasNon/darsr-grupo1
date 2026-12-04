@@ -67,7 +67,7 @@ HS=$(curl -skI --max-time 15 "$U/" | grep -ci "^strict-transport-security")
 cmd "nmap --script ssl-enum-ciphers -p 443 <IP elástica>" wsl.exe -d kali-linux -- nmap -Pn -sT --script ssl-enum-ciphers -p 443 "$EIP"
 TLS=$(wsl.exe -d kali-linux -- nmap -Pn -sT --script ssl-enum-ciphers -p 443 "$EIP" | grep -oE 'TLSv1\.[0-3]' | sort -u | tr '\n' ' ')
 nota "HTTP → $R1 | HSTS: $HS | versiones TLS aceptadas: $TLS"
-[[ "$R1" == "301 https://"* ]] && [ "$HS" = 1 ] && [ "$TLS" = "TLSv1.2 TLSv1.3 " ]; res V-05 $? "HTTP 80 redirige con 301 a HTTPS; HTTPS con TLS 1.2/1.3 (TLS 1.1 rechazado) y cabecera HSTS. Certificado autofirmado para la IP elástica (cifra el tráfico; el navegador muestra advertencia por no ser de una CA pública)."
+[[ "$R1" == "301 https://"* ]] && [ "$HS" = 1 ] && [ "$TLS" = "TLSv1.2 TLSv1.3 " ]; res V-05 $? "HTTP 80 redirige con 301 a HTTPS; HTTPS con TLS 1.2/1.3 (TLS 1.1 rechazado) y cabecera HSTS enviada. Certificado autofirmado para la IP elástica: cifra el tráfico, pero el navegador muestra advertencia y no aplica HSTS (no lo hace con direcciones IP ni con certificados no confiables); HSTS tendrá efecto con un dominio y un certificado de una CA pública (control en curso, R-G1-06)."
 
 titulo "V-06 · Base de datos desde Internet"
 cmd "IP pública de la instancia de BD" aws ec2 describe-instances --instance-ids "$DB" --query 'Reservations[0].Instances[0].{privada:PrivateIpAddress,publica:PublicIpAddress}' --output text
@@ -83,7 +83,7 @@ SSHR=$(aws ec2 describe-security-groups --group-ids "$SG_WEB" --query 'SecurityG
 PA=$(S web "sudo sshd -T | grep -E '^(passwordauthentication|permitrootlogin) '" | tr '\n' ' ')
 nota "Puertos abiertos vistos desde la IP de administración: $OP| SSH permitido solo desde: $SSHR | sshd: $PA"
 [ "$OP" = "22 80 443 " ] && [ "$SSHR" = "$ADMIN_IP/32" ] && printf '%s' "$PA" | grep -q "passwordauthentication no" && printf '%s' "$PA" | grep -q "permitrootlogin no"
-res V-07 $? "Desde Internet solo responden 80 y 443 (22 solo desde la IP de administración /32, por eso aparece en este escaneo). SSH solo con clave ed25519: PasswordAuthentication no, PermitRootLogin no y MaxAuthTries 3; ya no existe el acceso cisco/cisco."
+res V-07 $? "Desde Internet solo responden 80 y 443 (22 solo desde la IP de administración /32, por eso aparece en este escaneo). SSH solo con clave ed25519: PasswordAuthentication no, PermitRootLogin no y MaxAuthTries 3: las credenciales por defecto del laboratorio ya no permiten entrar."
 
 titulo "V-08 · Cuenta AWS"
 cmd "Identidad usada en la migración" aws sts get-caller-identity --query Arn --output text
@@ -119,15 +119,16 @@ CAT=$(curl "${C[@]}" -c "$JAR" -b "$JAR" "$U/" | grep -c 'class="card"')
 curl "${C[@]}" -c "$JAR" -b "$JAR" -o /dev/null --data "csrf=$TOK&agregar=2" "$U/carrito.php"
 CAR=$(curl "${C[@]}" -c "$JAR" -b "$JAR" "$U/carrito.php" | grep -c "Switch 8 puertos")
 PED=$(curl "${C[@]}" -c "$JAR" -b "$JAR" --data "csrf=$TOK&nombre=Cliente+de+Prueba&rut=99.999.999-9&email=prueba%40ejemplo.cl&telefono=&direccion=Direccion+de+prueba" "$U/checkout.php" | grep -o 'Pedido N&deg; [0-9]*' | grep -o '[0-9]*$')
-VIS=$(curl "${C[@]}" -u "admin:$ADMIN_PASS" "$U/admin.php" | grep -c "Cliente de Prueba")
+VIS=$(curl "${C[@]}" -u "admin:$ADMIN_PASS" "$U/admin.php" | grep -c "<tr><td>${PED:-x}</td>")
+PDB=$(sqlq "SELECT COUNT(*) FROM darsr_g$G.pedidos p JOIN darsr_g$G.detalle_pedido d ON d.pedido_id=p.id JOIN darsr_g$G.clientes c ON c.id=p.cliente_id WHERE p.id=${PED:-0} AND d.producto_id=2 AND c.nombre='Cliente de Prueba'")
 ST1=$(sqlq "SELECT stock FROM darsr_g$G.productos WHERE id=2")
-nota "Volúmenes cifrados: $ENC de 2 | catálogo: $CAT productos | carrito: $CAR | pedido registrado: N° ${PED:-ninguno} | visible en admin: $VIS | stock del producto 2: $ST0 → $ST1"
-[ "$ENC" = 2 ] && [ "$CAT" = 8 ] && [ "$CAR" -ge 1 ] && [ -n "$PED" ] && [ "$VIS" -ge 1 ] && [ "$ST1" -lt "$ST0" ]
-res V-10 $? "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° ${PED:-?} registrado en darsr_g$G con su cliente y detalle, stock descontado ($ST0 → $ST1) y pedido visible en el panel admin autenticado."
+nota "Volúmenes cifrados: $ENC de 2 | catálogo: $CAT productos | carrito: $CAR | pedido registrado: N° ${PED:-ninguno} | en la BD con cliente y detalle: ${PDB:-0} | fila N° ${PED:-?} en el admin: $VIS | stock del producto 2: $ST0 → $ST1"
+[ "$ENC" = 2 ] && [ "$CAT" = 8 ] && [ "$CAR" -ge 1 ] && [ -n "$PED" ] && [ "${PDB:-0}" = 1 ] && [ "$VIS" = 1 ] && [ "$ST1" -lt "$ST0" ]
+res V-10 $? "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° ${PED:-?} registrado en darsr_g$G con su cliente y detalle, stock descontado ($ST0 → $ST1) y ese mismo pedido visible en el panel admin autenticado (se busca por su número, no por pedidos de pruebas anteriores)."
 
 titulo "V-11 · Credenciales en el código y en el repositorio"
 cmd "config.php en el servidor (sin clave)" S web "sudo grep -nE 'pass|user|host' /var/www/html/config.php"
-H1=$(S web 'p=$(sudo sed -n "s/^pass=//p" /etc/tienda/db.ini); { sudo grep -rlF "$p" /var/www/html; sudo grep -rl "Tienda2024" /var/www/html; } | wc -l')
+H1=$(S web 'p=$(sudo sed -n "s/^pass=//p" /etc/tienda/db.ini); { sudo grep -rlF "$p" /var/www/html; sudo grep -rlE "DB_PASS|IDENTIFIED BY" /var/www/html; } | wc -l')
 H2=$(git -C "$REPO" grep --untracked -nIE "$DB_PASS|$ADMIN_PASS|BEGIN [A-Z ]*PRIVATE KEY|aws_secret_access_key|ASIA[A-Z0-9]{16}|AKIA[A-Z0-9]{16}" -- . ':!*.log' ':!infra/05-verificacion.sh' | wc -l)
 H3=$(git -C "$REPO" log -p --all -- . ':!infra/05-verificacion.sh' | grep -cE "$DB_PASS|$ADMIN_PASS|BEGIN [A-Z ]*PRIVATE KEY|aws_secret_access_key")
 nota "Claves en /var/www/html: $H1 | coincidencias en el repositorio: $H2 | en el historial de git: $H3"
@@ -147,8 +148,15 @@ cmd "Set-Cookie" sh -c "curl -skI --max-time 15 '$U/' | grep -i '^set-cookie'"
 CK=$(curl -skI --max-time 15 "$U/" | grep -i '^set-cookie' | tr 'A-Z' 'a-z')
 X1=$(code --data "agregar=1" "$U/carrito.php"); X2=$(code --data "csrf=falso&agregar=1" "$U/carrito.php")
 nota "POST carrito sin token: $X1 | con token falso: $X2"
-printf '%s' "$CK" | grep -q "secure" && printf '%s' "$CK" | grep -q "httponly" && printf '%s' "$CK" | grep -q "samesite=lax" && [ "$X1" = 400 ] && [ "$X2" = 400 ]
-res V-13 $? "Cookie de sesión con Secure, HttpOnly y SameSite=Lax. Formularios con token CSRF: un POST al carrito sin token o con token falso responde 400. El pedido se registra en una transacción (V-10)."
+J2=$(mktemp); T2=$(curl "${C[@]}" -c "$J2" -b "$J2" "$U/" | grep -o 'name="csrf" value="[a-f0-9]*"' | head -1 | sed 's/.*value="//; s/"$//')
+curl "${C[@]}" -c "$J2" -b "$J2" -o /dev/null --data "csrf=$T2&agregar=3" "$U/carrito.php"
+S3A=$(sqlq "SELECT stock FROM darsr_g$G.productos WHERE id=3"); NPA=$(sqlq "SELECT COUNT(*) FROM darsr_g$G.pedidos")
+LARGO="$(printf 'a%.0s' $(seq 1 60))%40$(printf 'b%.0s' $(seq 1 50)).cl"
+MSG=$(curl "${C[@]}" -c "$J2" -b "$J2" --data "csrf=$T2&nombre=Prueba+correo+largo&rut=11.111.111-1&email=$LARGO&telefono=&direccion=Direccion+de+prueba" "$U/checkout.php" | grep -c "Revise los datos")
+S3B=$(sqlq "SELECT stock FROM darsr_g$G.productos WHERE id=3"); NPB=$(sqlq "SELECT COUNT(*) FROM darsr_g$G.pedidos"); rm -f "$J2"
+nota "Compra con correo de 114 caracteres: rechazada con aviso: $MSG | stock del producto 3: $S3A → $S3B | pedidos: $NPA → $NPB"
+printf '%s' "$CK" | grep -q "secure" && printf '%s' "$CK" | grep -q "httponly" && printf '%s' "$CK" | grep -q "samesite=lax" && [ "$X1" = 400 ] && [ "$X2" = 400 ] && [ "$MSG" = 1 ] && [ "$S3A" = "$S3B" ] && [ "$NPA" = "$NPB" ]
+res V-13 $? "Cookie de sesión con Secure, HttpOnly y SameSite=Lax. Formularios con token CSRF: un POST al carrito sin token o con token falso responde 400. El pedido se registra en una transacción con errores de BD como excepción: una compra con datos inválidos (correo de 114 caracteres) se rechaza sin crear pedido ni descontar stock."
 
 titulo "V-14 · Mensajes de error"
 S bd "sudo systemctl stop mariadb"

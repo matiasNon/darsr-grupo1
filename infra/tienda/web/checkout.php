@@ -4,7 +4,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_SESSION['carrito']) {
   if (!isset($_POST['csrf']) || !hash_equals($_SESSION['csrf'], (string)$_POST['csrf'])) { http_response_code(400); exit('Solicitud inválida.'); }
   $nombre = trim((string)($_POST['nombre'] ?? '')); $rut = trim((string)($_POST['rut'] ?? ''));
   $email = trim((string)($_POST['email'] ?? '')); $tel = trim((string)($_POST['telefono'] ?? '')); $dir = trim((string)($_POST['direccion'] ?? ''));
-  if ($nombre === '' || $rut === '' || $dir === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($nombre) > 100 || strlen($rut) > 12 || strlen($dir) > 150 || strlen($tel) > 20) {
+  if ($nombre === '' || $rut === '' || $dir === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100 || strlen($nombre) > 100 || strlen($rut) > 12 || strlen($dir) > 150 || strlen($tel) > 20) {
     $err = 'Revise los datos ingresados.';
   } else {
     // Corregido: todo con consultas preparadas y en una transacción (antes había SQL concatenado).

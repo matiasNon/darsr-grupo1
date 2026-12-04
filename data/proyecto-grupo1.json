@@ -1271,7 +1271,7 @@
         "prueba": "Acceso por HTTPS, redirección desde HTTP y cabecera HSTS",
         "herramienta": "curl -I / SSL Labs",
         "resultado": "Aprobada",
-        "evidencia": "HTTP 80 redirige con 301 a HTTPS; HTTPS con TLS 1.2/1.3 (TLS 1.1 rechazado) y cabecera HSTS. Certificado autofirmado para la IP elástica (cifra el tráfico; el navegador muestra advertencia por no ser de una CA pública).",
+        "evidencia": "HTTP 80 redirige con 301 a HTTPS; HTTPS con TLS 1.2/1.3 (TLS 1.1 rechazado) y cabecera HSTS enviada. Certificado autofirmado para la IP elástica: cifra el tráfico, pero el navegador muestra advertencia y no aplica HSTS (no lo hace con direcciones IP ni con certificados no confiables); HSTS tendrá efecto con un dominio y un certificado de una CA pública (control en curso, R-G1-06).",
         "pr": 2,
         "ir": 4
       },
@@ -1291,7 +1291,7 @@
         "prueba": "Escaneo del servidor web: sólo 80/443 abiertos; SSH desde la IP de administración",
         "herramienta": "nmap",
         "resultado": "Aprobada",
-        "evidencia": "Desde Internet solo responden 80 y 443 (22 solo desde la IP de administración /32, por eso aparece en este escaneo). SSH solo con clave ed25519: PasswordAuthentication no, PermitRootLogin no y MaxAuthTries 3; ya no existe el acceso cisco/cisco.",
+        "evidencia": "Desde Internet solo responden 80 y 443 (22 solo desde la IP de administración /32, por eso aparece en este escaneo). SSH solo con clave ed25519: PasswordAuthentication no, PermitRootLogin no y MaxAuthTries 3: las credenciales por defecto del laboratorio ya no permiten entrar.",
         "pr": 1,
         "ir": 4
       },
@@ -1321,7 +1321,7 @@
         "prueba": "Validar volúmenes EBS cifrados y operatividad extremo a extremo (catálogo, carrito, pedido)",
         "herramienta": "Consola AWS / navegador",
         "resultado": "Aprobada",
-        "evidencia": "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° 10 registrado en darsr_g1 con su cliente y detalle, stock descontado (25 → 24) y pedido visible en el panel admin autenticado.",
+        "evidencia": "Ambos volúmenes EBS gp3 cifrados. Prueba de punta a punta por HTTPS: catálogo con 8 productos, producto agregado al carrito, pedido N° 11 registrado en darsr_g1 con su cliente y detalle, stock descontado (24 → 23) y ese mismo pedido visible en el panel admin autenticado (se busca por su número, no por pedidos de pruebas anteriores).",
         "pr": 2,
         "ir": 4
       },
@@ -1351,7 +1351,7 @@
         "prueba": "Revisar cabeceras Set-Cookie (Secure, HttpOnly, SameSite), token CSRF en formularios y pedido con transacción",
         "herramienta": "curl -I / navegador (DevTools)",
         "resultado": "Aprobada",
-        "evidencia": "Cookie de sesión con Secure, HttpOnly y SameSite=Lax. Formularios con token CSRF: un POST al carrito sin token o con token falso responde 400. El pedido se registra en una transacción (V-10).",
+        "evidencia": "Cookie de sesión con Secure, HttpOnly y SameSite=Lax. Formularios con token CSRF: un POST al carrito sin token o con token falso responde 400. El pedido se registra en una transacción con errores de BD como excepción: una compra con datos inválidos (correo de 114 caracteres) se rechaza sin crear pedido ni descontar stock.",
         "pr": 1,
         "ir": 3
       },

@@ -91,7 +91,7 @@
       { k: "riesgo", label: "Riesgo que verifica", type: "select", options: P.opcionesRiesgos, req: true },
       { k: "prueba", label: "Prueba realizada", type: "textarea", req: true }, { k: "herramienta", label: "Herramienta / comando" },
       { k: "resultado", label: "Resultado", type: "select", options: P.RESULT },
-      { k: "evidencia", label: "Evidencia del resultado (salida del comando, captura, identificador)", type: "textarea" },
+      { k: "evidencia", label: "Evidencia del resultado (salida del comando, captura, identificador)", type: "textarea", maxlength: 3000 },
       { k: "pr", label: "Probabilidad residual (P)", type: "select", options: N0, fromForm: function (v) { return v === "" ? "" : Number(v); } },
       { k: "ir", label: "Impacto residual (I)", type: "select", options: N0, fromForm: function (v) { return v === "" ? "" : Number(v); } }
     ],
